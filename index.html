@@ -89,7 +89,7 @@ button{font-family:var(--font-body);}
   .octopus-mark{ width:32px; height:32px; }
   .topbar-spacer{ display:none; }
   .search-input{ flex-basis:100%; max-width:none; order:2; }
-  #btnAccepted, #btnRefused, #btnSafirCloture{ order:3; flex:1 1 auto; font-size:0.74rem; padding:8px 6px; justify-content:center; }
+  #btnRefused, #btnSafirCloture{ order:3; flex:1 1 auto; font-size:0.74rem; padding:8px 6px; justify-content:center; }
   #btnNew{ display:none; }
   .view-toggle{ order:1; flex-basis:100%; }
   .fab-new{
@@ -130,6 +130,7 @@ button{font-family:var(--font-body);}
   scroll-snap-type:x proximity;
   flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch;
 }
+.board[hidden]{display:none;}
 .column{
   flex:0 0 272px; scroll-snap-align:start;
   display:flex; flex-direction:column; gap:10px;
@@ -256,6 +257,13 @@ button{font-family:var(--font-body);}
   font-size:0.78rem; color:var(--ink-muted); overflow:hidden; text-overflow:ellipsis;
   display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
 }
+.chantier-checklist{display:flex; flex-direction:column; gap:3px;}
+.chantier-check{
+  display:flex; align-items:center; gap:6px; font-size:0.78rem; color:var(--ink-soft);
+  cursor:pointer; user-select:none;
+}
+.chantier-check input{margin:0;}
+.chantier-check.done{color:var(--success); font-weight:700; text-decoration:line-through;}
 
 .col-add-card{
   font-family:var(--font-body); font-weight:700; font-size:0.8rem;
@@ -377,7 +385,6 @@ button{font-family:var(--font-body);}
   <div class="view-toggle" id="viewToggle"></div>
   <div class="topbar-spacer"></div>
   <input type="search" id="searchInput" class="search-input" placeholder="Rechercher un client, téléphone, ville…">
-  <button class="btn btn-ghost" id="btnAccepted">Devis acceptés <span id="acceptedCount">(0)</span></button>
   <button class="btn btn-ghost" id="btnRefused">Devis refusés <span id="refusedCount">(0)</span></button>
   <button class="btn btn-ghost" id="btnSafirCloture" hidden>Dossiers clôturés <span id="clotureCount">(0)</span></button>
   <button class="btn btn-primary" id="btnNew">+ Nouveau lead</button>
@@ -521,7 +528,7 @@ button{font-family:var(--font-body);}
     {key:"rdv_fait", label:"Devis à faire", accent:"#6A8CC7"},
     {key:"devis_envoye", label:"Devis envoyé", accent:"#7E6AC7"},
     {key:"devis_relance", label:"Devis en relance", accent:"#7E6AC7"},
-    {key:"devis_accepte", label:"Devis accepté", accent:"var(--success)", hidden:true},
+    {key:"devis_accepte", label:"Devis accepté — Chantier à faire", accent:"var(--success)"},
     {key:"devis_refuse", label:"Devis refusé", accent:"var(--lost)", hidden:true}
   ];
   var EQUIPMENT = ["PAC Air/Eau","Clim","Gainable","VMC","CET","PV","Entretien","Autre"];
@@ -604,7 +611,6 @@ button{font-family:var(--font-body);}
     var isSafir = currentView === "safir";
     board.hidden = isSafir;
     boardSafir.hidden = !isSafir;
-    document.getElementById("btnAccepted").hidden = isSafir;
     document.getElementById("btnRefused").hidden = isSafir;
     document.getElementById("btnSafirCloture").hidden = !isSafir;
     btnNew.textContent = isSafir ? "+ Nouveau dossier SAFIR" : "+ Nouveau lead";
@@ -1369,6 +1375,13 @@ button{font-family:var(--font-body);}
             staleFlag +
             (l.stage === "devis_envoye" && l.devisEnvoyeDate ? '<div class="rdv-date">✉️ Envoyé le ' + esc(formatDateOnly(l.devisEnvoyeDate)) + '</div>' :
               l.rdvDate ? '<div class="rdv-date">📅 ' + esc(formatRdv(l.rdvDate)) + '</div>' : (l.createdAt && l.stage !== "rdv_fait" && l.stage !== "rdv_programme" && l.stage !== "devis_envoye" ? '<div class="received-date">Reçu le ' + esc(formatDateOnly(l.createdAt)) + '</div>' : '')) +
+            (l.stage === "devis_accepte" ?
+              '<div class="chantier-checklist">' +
+                '<label class="chantier-check' + (l.chantierCommandeMateriel ? ' done' : '') + '"><input type="checkbox" class="chantierToggle" data-field="chantierCommandeMateriel"' + (l.chantierCommandeMateriel ? ' checked' : '') + '> Commande matériel</label>' +
+                '<label class="chantier-check' + (l.chantierPlanifDate ? ' done' : '') + '"><input type="checkbox" class="chantierToggle" data-field="chantierPlanifDate"' + (l.chantierPlanifDate ? ' checked' : '') + '> Date calée avec le client</label>' +
+              '</div>' +
+              (l.chantierDate ? '<div class="rdv-date">🛠 Intervention le ' + esc(formatDateOnly(parseDateInputToTs(l.chantierDate))) + '</div>' : '')
+              : '') +
             (l.phone ? '<button type="button" class="phone">📞 <span class="phone-txt">' + esc(formatPhoneDisplay(l.phone)) + '</span></button>' : '') +
             (l.notes ? '<div class="notes-preview">' + esc(l.notes) + '</div>' : '');
           var phoneBtn = card.querySelector(".phone");
@@ -1384,6 +1397,13 @@ button{font-family:var(--font-body);}
             if(navigator.clipboard && navigator.clipboard.writeText){
               navigator.clipboard.writeText(txt).then(done).catch(function(){});
             }
+          });
+          Array.prototype.forEach.call(card.querySelectorAll(".chantierToggle"), function(cb){
+            cb.addEventListener("click", function(e){ e.stopPropagation(); });
+            cb.addEventListener("change", function(e){
+              e.stopPropagation();
+              toggleChantierFlag(l.id, cb.dataset.field);
+            });
           });
           cardsEl.appendChild(card);
         });
@@ -1405,9 +1425,7 @@ button{font-family:var(--font-body);}
       if(firstMatch) firstMatch.scrollIntoView({behavior:"smooth", inline:"center", block:"nearest"});
     }
 
-    var acceptedCountEl = document.getElementById("acceptedCount");
     var refusedCountEl = document.getElementById("refusedCount");
-    if(acceptedCountEl) acceptedCountEl.textContent = "(" + leads.filter(function(l){ return l.stage === "devis_accepte"; }).length + ")";
     if(refusedCountEl) refusedCountEl.textContent = "(" + leads.filter(function(l){ return l.stage === "devis_refuse"; }).length + ")";
     checkPendingNewLeadsVisibility();
   }
@@ -1630,6 +1648,19 @@ button{font-family:var(--font-body);}
     });
   }
 
+  function toggleChantierFlag(id, field){
+    var l = leads.find(function(x){ return x.id === id; });
+    if(!l) return;
+    var patch = {updatedAt:Date.now()};
+    patch[field] = !l[field];
+    Object.assign(l, patch);
+    render();
+    if(!db || !canWrite) return;
+    db.collection("leads").doc(id).update(patch).catch(function(err){
+      if(err && err.code === "permission-denied") showBanner("Lecture seule : tu n'as pas les droits pour modifier ce tableau.");
+    });
+  }
+
   function moveDossier(id, newStage){
     var d = dossiers.find(function(x){ return x.id === id; });
     if(!d || d.stage === newStage) return;
@@ -1726,11 +1757,20 @@ button{font-family:var(--font-body);}
       '<div class="field"><label>Date d\'envoi du devis <span style="text-transform:none; font-weight:400;">(automatique, modifiable si besoin)</span></label><input type="date" id="fDevisEnvoyeDate" value="' + (l.devisEnvoyeDate ? toDateInputValue(l.devisEnvoyeDate) : "") + '"></div>';
     var notesBlock = '<div class="field"><label>Notes</label><textarea id="fNotes">' + esc(l.notes) + '</textarea></div>';
     var stageBlock = '<div class="field"><label>Étape</label><select id="fStage">' + stageOptions(l.stage) + '</select></div>';
+    var chantierBlock = l.stage !== "devis_accepte" ? "" :
+      '<div class="field"><label>Chantier</label>' +
+        '<div class="equip-check-group">' +
+          '<label class="equip-check' + (l.chantierCommandeMateriel ? ' checked' : '') + '"><input type="checkbox" id="fChantierMateriel"' + (l.chantierCommandeMateriel ? ' checked' : '') + '> Commande matériel</label>' +
+          '<label class="equip-check' + (l.chantierPlanifDate ? ' checked' : '') + '"><input type="checkbox" id="fChantierPlanif"' + (l.chantierPlanifDate ? ' checked' : '') + '> Date calée avec le client</label>' +
+        '</div>' +
+      '</div>' +
+      '<div class="field"><label>Date d\'intervention prévue</label><input type="date" id="fChantierDate" value="' + esc(l.chantierDate || "") + '"></div>';
 
     modal.innerHTML = '<div id="formWrap">' +
       '<button class="modal-close" id="mClose" aria-label="Fermer">×</button>' +
       '<span class="save-status" id="saveStatus"></span>' +
       stageBlock +
+      chantierBlock +
       nameBlock +
       (visitMode ? (crPhotoBlock + generalBlock + notesBlock) : (generalBlock + crPhotoBlock + notesBlock)) +
       (l.stage === "rdv_programme" ? '<button type="button" class="btn btn-primary" id="btnRdvDone" style="width:100%; justify-content:center;">✓ RDV terminé</button>' : '') +
@@ -1753,6 +1793,12 @@ button{font-family:var(--font-body);}
     document.getElementById("mClose").addEventListener("click", function(){ flushAutoSave(); closeModal(); });
     document.getElementById("btnCancel").addEventListener("click", function(){ flushAutoSave(); closeModal(); });
     wireEquipmentChips();
+    Array.prototype.forEach.call(modal.querySelectorAll("#fChantierMateriel, #fChantierPlanif"), function(input){
+      input.addEventListener("change", function(){
+        var chip = input.closest(".equip-check");
+        if(chip) chip.classList.toggle("checked", input.checked);
+      });
+    });
 
     var btnRdvDone = document.getElementById("btnRdvDone");
     if(btnRdvDone) btnRdvDone.addEventListener("click", function(){
@@ -1952,8 +1998,14 @@ button{font-family:var(--font-body);}
       if(newStage === "devis_envoye" && l.stage !== "devis_envoye" && !devisEnvoyeDate){
         devisEnvoyeDate = Date.now();
       }
+      var chantierMaterielEl = document.getElementById("fChantierMateriel");
+      var chantierPlanifEl = document.getElementById("fChantierPlanif");
+      var chantierDateEl = document.getElementById("fChantierDate");
       return {
         devisEnvoyeDate: devisEnvoyeDate,
+        chantierCommandeMateriel: chantierMaterielEl ? chantierMaterielEl.checked : (l.chantierCommandeMateriel || false),
+        chantierPlanifDate: chantierPlanifEl ? chantierPlanifEl.checked : (l.chantierPlanifDate || false),
+        chantierDate: chantierDateEl ? (chantierDateEl.value || null) : (l.chantierDate || null),
         prenom: document.getElementById("fPrenom").value.trim(),
         nom: document.getElementById("fNom").value.trim(),
         name: null,
@@ -2385,7 +2437,6 @@ button{font-family:var(--font-body);}
   if(btnNewFab) btnNewFab.addEventListener("click", function(){
     if(currentView === "safir") openDossierNew(); else openNew();
   });
-  document.getElementById("btnAccepted").addEventListener("click", function(){ openHiddenStageList("devis_accepte", "Devis acceptés"); });
   document.getElementById("btnRefused").addEventListener("click", function(){ openHiddenStageList("devis_refuse", "Devis refusés"); });
   document.getElementById("btnSafirCloture").addEventListener("click", function(){ openHiddenDossierList("paye_cloture", "Dossiers clôturés"); });
 

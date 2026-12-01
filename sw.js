@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v39"; // Ajout du suivi des dossiers SAFIR (tableau dédié + lien depuis un lead)
+var CACHE_NAME = "octopus-shell-v40"; // Devis accepte : colonne visible "Chantier a faire" avec check-list (commande materiel, date calee) + date d'intervention
 var PRECACHE_URLS = [
   "./",
   "./index.html",

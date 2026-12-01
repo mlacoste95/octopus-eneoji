@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v41"; // Dossiers SAFIR : simplification a 5 etapes au lieu de 9
+var CACHE_NAME = "octopus-shell-v42"; // Chantier a faire : masque la date de RDV technique et la date de reception du lead sur la carte
 var PRECACHE_URLS = [
   "./",
   "./index.html",

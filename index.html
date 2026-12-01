@@ -1369,8 +1369,8 @@ button{font-family:var(--font-body);}
               (l.safirDossierId ? '<span class="badge" style="background:var(--success); color:#fff;">📋 SAFIR</span>' : '') +
               '<span class="age">' + relTime(l.updatedAt) + '</span></div>' +
             staleFlag +
-            (l.stage === "devis_envoye" && l.devisEnvoyeDate ? '<div class="rdv-date">✉️ Envoyé le ' + esc(formatDateOnly(l.devisEnvoyeDate)) + '</div>' :
-              l.rdvDate ? '<div class="rdv-date">📅 ' + esc(formatRdv(l.rdvDate)) + '</div>' : (l.createdAt && l.stage !== "rdv_fait" && l.stage !== "rdv_programme" && l.stage !== "devis_envoye" ? '<div class="received-date">Reçu le ' + esc(formatDateOnly(l.createdAt)) + '</div>' : '')) +
+            (l.stage !== "devis_accepte" ? (l.stage === "devis_envoye" && l.devisEnvoyeDate ? '<div class="rdv-date">✉️ Envoyé le ' + esc(formatDateOnly(l.devisEnvoyeDate)) + '</div>' :
+              l.rdvDate ? '<div class="rdv-date">📅 ' + esc(formatRdv(l.rdvDate)) + '</div>' : (l.createdAt && l.stage !== "rdv_fait" && l.stage !== "rdv_programme" && l.stage !== "devis_envoye" ? '<div class="received-date">Reçu le ' + esc(formatDateOnly(l.createdAt)) + '</div>' : '')) : '') +
             (l.stage === "devis_accepte" ?
               '<div class="chantier-checklist">' +
                 '<label class="chantier-check' + (l.chantierCommandeMateriel ? ' done' : '') + '"><input type="checkbox" class="chantierToggle" data-field="chantierCommandeMateriel"' + (l.chantierCommandeMateriel ? ' checked' : '') + '> Commande matériel</label>' +

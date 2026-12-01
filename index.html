@@ -60,6 +60,19 @@ button{font-family:var(--font-body);}
 .btn[disabled]{opacity:0.5; cursor:not-allowed;}
 .btn[hidden]{display:none;}
 
+.view-toggle{display:flex; flex-wrap:wrap; gap:8px;}
+.view-btn{
+  font-family:var(--font-body); font-weight:700; font-size:0.82rem;
+  border:1px solid var(--border); background:var(--surface); color:var(--ink-soft);
+  border-radius:999px; padding:7px 14px; cursor:pointer;
+}
+.view-btn.active{background:var(--brand); color:var(--bg); border-color:var(--brand);}
+.parcours-badge{
+  font-size:0.68rem; font-weight:700; border-radius:999px; padding:2px 8px;
+  background:var(--surface-2); color:var(--brand);
+}
+.aide-amount{font-size:0.78rem; color:var(--success); font-weight:700;}
+
 .zone-filter{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;}
 .fab-new{display:none;}
 .new-lead-toast{
@@ -76,8 +89,9 @@ button{font-family:var(--font-body);}
   .octopus-mark{ width:32px; height:32px; }
   .topbar-spacer{ display:none; }
   .search-input{ flex-basis:100%; max-width:none; order:2; }
-  #btnAccepted, #btnRefused{ order:3; flex:1 1 auto; font-size:0.74rem; padding:8px 6px; justify-content:center; }
+  #btnAccepted, #btnRefused, #btnSafirCloture{ order:3; flex:1 1 auto; font-size:0.74rem; padding:8px 6px; justify-content:center; }
   #btnNew{ display:none; }
+  .view-toggle{ order:1; flex-basis:100%; }
   .fab-new{
     display:flex; align-items:center; justify-content:center;
     position:fixed; right:max(18px, env(safe-area-inset-right,0px));
@@ -360,10 +374,12 @@ button{font-family:var(--font-body);}
       <h1>Octopus</h1>
     </div>
   </div>
+  <div class="view-toggle" id="viewToggle"></div>
   <div class="topbar-spacer"></div>
   <input type="search" id="searchInput" class="search-input" placeholder="Rechercher un client, téléphone, ville…">
   <button class="btn btn-ghost" id="btnAccepted">Devis acceptés <span id="acceptedCount">(0)</span></button>
   <button class="btn btn-ghost" id="btnRefused">Devis refusés <span id="refusedCount">(0)</span></button>
+  <button class="btn btn-ghost" id="btnSafirCloture" hidden>Dossiers clôturés <span id="clotureCount">(0)</span></button>
   <button class="btn btn-primary" id="btnNew">+ Nouveau lead</button>
 </div>
 <button class="fab-new" id="btnNewFab" aria-label="Nouveau lead">+</button>
@@ -373,6 +389,7 @@ button{font-family:var(--font-body);}
 <div class="zone-filter" id="zoneFilter"></div>
 
 <div class="board" id="board"></div>
+<div class="board" id="boardSafir" hidden></div>
 </div>
 
 <div class="overlay" id="overlay" hidden>
@@ -520,12 +537,34 @@ button{font-family:var(--font-body);}
   ];
   function zoneColor(z){ var m = ZONES.find(function(x){ return x.key === z; }); return m ? m.color : "#8A9490"; }
 
+  var VIEWS = [
+    {key:"leads", label:"Leads commerciaux"},
+    {key:"safir", label:"Dossiers SAFIR"}
+  ];
+  var currentView = "leads";
+  try{ currentView = localStorage.getItem("eneoji_leads_current_view") || "leads"; }catch(e){}
+
+  var SAFIR_COLUMNS = [
+    {key:"fiche_visite_envoyee", label:"Fiche visite envoyée", accent:"var(--accent)"},
+    {key:"attente_correctifs", label:"Attente correctifs / CDC", accent:"#6A8CC7"},
+    {key:"devis_cdc_signes", label:"Devis + CDC signés envoyés", accent:"#6A8CC7"},
+    {key:"attente_feu_vert", label:"Attente feu vert", accent:"#7E6AC7"},
+    {key:"feu_vert_commande", label:"Feu vert — à commander", accent:"#7E6AC7"},
+    {key:"chantier_a_faire", label:"Chantier à faire", accent:"var(--accent)"},
+    {key:"ah_a_demander", label:"Chantier fait — AH à demander", accent:"#6A8CC7"},
+    {key:"ah_facture_envoyees", label:"AH + facture envoyées", accent:"#7E6AC7"},
+    {key:"paye_cloture", label:"Payé / Clôturé", accent:"var(--success)", hidden:true}
+  ];
+  var SAFIR_PARCOURS = ["PAC Air/Eau (SAFIR Habitat)","PAC Air/Air (SAFIR Clim)","SAFIR Pro"];
+
   var board = document.getElementById("board");
+  var boardSafir = document.getElementById("boardSafir");
   var overlay = document.getElementById("overlay");
   var modal = document.getElementById("modal");
   var statusBanner = document.getElementById("statusBanner");
   var btnNew = document.getElementById("btnNew");
   var zoneFilterEl = document.getElementById("zoneFilter");
+  var viewToggleEl = document.getElementById("viewToggle");
 
   var currentZone = "all";
   try{ currentZone = localStorage.getItem("eneoji_leads_zone_filter") || "all"; }catch(e){}
@@ -543,10 +582,37 @@ button{font-family:var(--font-body);}
         try{ localStorage.setItem("eneoji_leads_zone_filter", currentZone); }catch(e){}
         renderZoneFilter();
         render();
+        renderDossiers();
       });
     });
   }
   renderZoneFilter();
+
+  function renderViewToggle(){
+    viewToggleEl.innerHTML = VIEWS.map(function(v){
+      var active = v.key === currentView ? " active" : "";
+      return '<button type="button" class="view-btn' + active + '" data-view="' + esc(v.key) + '">' + esc(v.label) + '</button>';
+    }).join("");
+    Array.prototype.forEach.call(viewToggleEl.querySelectorAll(".view-btn"), function(btn){
+      btn.addEventListener("click", function(){ setView(btn.dataset.view); });
+    });
+  }
+  function setView(view){
+    currentView = view;
+    try{ localStorage.setItem("eneoji_leads_current_view", currentView); }catch(e){}
+    renderViewToggle();
+    var isSafir = currentView === "safir";
+    board.hidden = isSafir;
+    boardSafir.hidden = !isSafir;
+    document.getElementById("btnAccepted").hidden = isSafir;
+    document.getElementById("btnRefused").hidden = isSafir;
+    document.getElementById("btnSafirCloture").hidden = !isSafir;
+    btnNew.textContent = isSafir ? "+ Nouveau dossier SAFIR" : "+ Nouveau lead";
+    searchInput.placeholder = isSafir ? "Rechercher un dossier, téléphone, ville…" : "Rechercher un client, téléphone, ville…";
+    render();
+    renderDossiers();
+  }
+  renderViewToggle();
 
   var searchQuery = "";
   var searchInput = document.getElementById("searchInput");
@@ -556,6 +622,7 @@ button{font-family:var(--font-body);}
     searchDebounce = setTimeout(function(){
       searchQuery = searchInput.value.trim().toLowerCase();
       render();
+      renderDossiers();
     }, 300);
   });
   function matchesSearch(l){
@@ -566,11 +633,18 @@ button{font-family:var(--font-body);}
     ].filter(Boolean).join(" ").toLowerCase();
     return haystack.indexOf(searchQuery) !== -1;
   }
+  function dossierMatchesSearch(d){
+    if(!searchQuery) return true;
+    var haystack = [d.name, d.ville, d.phone, d.email, d.adresse, d.notes, d.parcours].filter(Boolean).join(" ").toLowerCase();
+    return haystack.indexOf(searchQuery) !== -1;
+  }
 
   var db = null, myId = null;
   var leads = [];
   var dbReady = false;
   var canWrite = true;
+  var dossiers = [];
+  var dossiersReady = false;
 
   function esc(s){
     var d = document.createElement("div");
@@ -1289,7 +1363,9 @@ button{font-family:var(--font-body);}
             '<div class="name">' + esc(displayName(l) || "Sans nom") + (l.ville ? ' <span class="city">— ' + esc(l.ville) + '</span>' : '') + '</div>' +
             '<div class="meta">' + (l.source ? '<span class="source-ico" title="' + esc(l.source) + '">' + (l.source === "Leads Engie" ? '<img src="' + ENGIE_LOGO + '" alt="Engie">' : l.source === "Google Ads" ? GOOGLE_G_ICON : l.source === "Email" ? GMAIL_ICON : (SOURCE_ICONS[l.source]||"")) + '</span>' : '') +
               (toArray(l.equipment).length ? toArray(l.equipment).map(function(e){ return '<span class="badge">' + esc(e) + '</span>'; }).join("") : '<span class="badge">—</span>') +
-              (l.zone ? '<span class="zone-badge" style="background:' + zoneColor(l.zone) + '">' + esc(l.zone) + '</span>' : '') + '<span class="age">' + relTime(l.updatedAt) + '</span></div>' +
+              (l.zone ? '<span class="zone-badge" style="background:' + zoneColor(l.zone) + '">' + esc(l.zone) + '</span>' : '') +
+              (l.safirDossierId ? '<span class="badge" style="background:var(--success); color:#fff;">📋 SAFIR</span>' : '') +
+              '<span class="age">' + relTime(l.updatedAt) + '</span></div>' +
             staleFlag +
             (l.stage === "devis_envoye" && l.devisEnvoyeDate ? '<div class="rdv-date">✉️ Envoyé le ' + esc(formatDateOnly(l.devisEnvoyeDate)) + '</div>' :
               l.rdvDate ? '<div class="rdv-date">📅 ' + esc(formatRdv(l.rdvDate)) + '</div>' : (l.createdAt && l.stage !== "rdv_fait" && l.stage !== "rdv_programme" && l.stage !== "devis_envoye" ? '<div class="received-date">Reçu le ' + esc(formatDateOnly(l.createdAt)) + '</div>' : '')) +
@@ -1336,6 +1412,93 @@ button{font-family:var(--font-body);}
     checkPendingNewLeadsVisibility();
   }
 
+  function renderDossiers(){
+    boardSafir.innerHTML = "";
+    SAFIR_COLUMNS.filter(function(c){ return !c.hidden; }).forEach(function(col){
+      var colEl = document.createElement("div");
+      colEl.className = "column";
+      colEl.style.setProperty("--col-accent", col.accent);
+
+      var head = document.createElement("div");
+      head.className = "column-head";
+      var items = dossiers.filter(function(d){
+        if(d.stage !== col.key) return false;
+        if(currentZone !== "all" && d.zone !== currentZone) return false;
+        if(!dossierMatchesSearch(d)) return false;
+        return true;
+      });
+      head.innerHTML = '<span class="dot"></span><span>' + esc(col.label) + '</span><span class="count">' + items.length + '</span>';
+      colEl.appendChild(head);
+
+      var cardsEl = document.createElement("div");
+      cardsEl.className = "cards";
+      cardsEl.dataset.stage = col.key;
+
+      cardsEl.addEventListener("dragover", function(e){ e.preventDefault(); cardsEl.classList.add("drag-over"); });
+      cardsEl.addEventListener("dragleave", function(){ cardsEl.classList.remove("drag-over"); });
+      cardsEl.addEventListener("drop", function(e){
+        e.preventDefault();
+        cardsEl.classList.remove("drag-over");
+        var id = e.dataTransfer.getData("text/plain");
+        if(id) moveDossier(id, col.key);
+      });
+
+      if(items.length === 0 && !dossiersReady){
+        var sk = document.createElement("div");
+        sk.className = "empty-tile";
+        sk.textContent = "Chargement…";
+        cardsEl.appendChild(sk);
+      } else if(items.length > 0){
+        items.sort(function(a,b){ return (b.updatedAt||0) - (a.updatedAt||0); });
+        items.forEach(function(d){
+          var card = document.createElement("div");
+          card.className = "card";
+          card.dataset.leadId = d.id;
+          card.draggable = true;
+          card.addEventListener("dragstart", function(e){ e.dataTransfer.setData("text/plain", d.id); });
+          card.addEventListener("click", function(){ openDossierDetail(d); });
+          card.innerHTML =
+            '<div class="name">' + esc(d.name || "Sans nom") + (d.ville ? ' <span class="city">— ' + esc(d.ville) + '</span>' : '') + '</div>' +
+            '<div class="meta">' +
+              (d.parcours ? '<span class="parcours-badge">' + esc(d.parcours) + '</span>' : '<span class="badge">—</span>') +
+              (d.zone ? '<span class="zone-badge" style="background:' + zoneColor(d.zone) + '">' + esc(d.zone) + '</span>' : '') +
+              '<span class="age">' + relTime(d.updatedAt) + '</span></div>' +
+            (d.montantAide ? '<div class="aide-amount">💶 ' + esc(d.montantAide) + ' € d\'aide estimée</div>' : '') +
+            (d.phone ? '<button type="button" class="phone">📞 <span class="phone-txt">' + esc(formatPhoneDisplay(d.phone)) + '</span></button>' : '') +
+            (d.notes ? '<div class="notes-preview">' + esc(d.notes) + '</div>' : '');
+          var phoneBtn = card.querySelector(".phone");
+          if(phoneBtn) phoneBtn.addEventListener("click", function(e){
+            e.stopPropagation();
+            var txt = phoneBtn.querySelector(".phone-txt").textContent;
+            var done = function(){
+              var original = phoneBtn.innerHTML;
+              phoneBtn.classList.add("copied");
+              phoneBtn.innerHTML = "✓ Copié";
+              setTimeout(function(){ phoneBtn.classList.remove("copied"); phoneBtn.innerHTML = original; }, 1500);
+            };
+            if(navigator.clipboard && navigator.clipboard.writeText){
+              navigator.clipboard.writeText(txt).then(done).catch(function(){});
+            }
+          });
+          cardsEl.appendChild(card);
+        });
+      }
+
+      var addCardBtn = document.createElement("button");
+      addCardBtn.type = "button";
+      addCardBtn.className = "col-add-card";
+      addCardBtn.textContent = "+ Ajouter ici";
+      addCardBtn.addEventListener("click", function(){ openDossierNew(col.key); });
+      cardsEl.appendChild(addCardBtn);
+
+      colEl.appendChild(cardsEl);
+      boardSafir.appendChild(colEl);
+    });
+
+    var clotureCountEl = document.getElementById("clotureCount");
+    if(clotureCountEl) clotureCountEl.textContent = "(" + dossiers.filter(function(d){ return d.stage === "paye_cloture"; }).length + ")";
+  }
+
   function openHiddenStageList(stageKey, title){
     var items = leads.filter(function(l){ return l.stage === stageKey; });
     var ov = document.createElement("div");
@@ -1363,6 +1526,37 @@ button{font-family:var(--font-body);}
         var l = leads.find(function(x){ return x.id === row.dataset.id; });
         finish();
         if(l) openDetail(l);
+      });
+    });
+  }
+
+  function openHiddenDossierList(stageKey, title){
+    var items = dossiers.filter(function(d){ return d.stage === stageKey; });
+    var ov = document.createElement("div");
+    ov.className = "annot-overlay";
+    var rows = items.length
+      ? items.map(function(d){
+          return '<div class="hidden-list-row" data-id="' + esc(d.id) + '">' +
+            '<div><strong>' + esc(d.name || "Sans nom") + '</strong>' + (d.ville ? ' — ' + esc(d.ville) : '') + '</div>' +
+            '<div class="hidden-list-meta">' + esc(d.parcours || "") + (d.phone ? ' · ' + esc(formatPhoneDisplay(d.phone)) : '') + '</div>' +
+          '</div>';
+        }).join("")
+      : '<p style="color:var(--ink-muted); font-size:0.88rem;">Rien ici pour l\'instant.</p>';
+    ov.innerHTML =
+      '<div class="annot-panel" style="max-width:420px;">' +
+        '<h2 style="font-family:var(--font-display); color:var(--brand); font-size:1.1rem;">' + esc(title) + '</h2>' +
+        '<div class="hidden-list">' + rows + '</div>' +
+        '<div class="annot-actions"><div></div><button type="button" class="btn btn-primary" id="hiddenListClose">Fermer</button></div>' +
+      '</div>';
+    document.body.appendChild(ov);
+    function finish(){ document.body.removeChild(ov); }
+    ov.addEventListener("click", function(e){ if(e.target === ov) finish(); });
+    ov.querySelector("#hiddenListClose").addEventListener("click", finish);
+    Array.prototype.forEach.call(ov.querySelectorAll(".hidden-list-row"), function(row){
+      row.addEventListener("click", function(){
+        var d = dossiers.find(function(x){ return x.id === row.dataset.id; });
+        finish();
+        if(d) openDossierDetail(d);
       });
     });
   }
@@ -1436,6 +1630,18 @@ button{font-family:var(--font-body);}
     });
   }
 
+  function moveDossier(id, newStage){
+    var d = dossiers.find(function(x){ return x.id === id; });
+    if(!d || d.stage === newStage) return;
+    var patch = {stage:newStage, updatedAt:Date.now()};
+    Object.assign(d, patch);
+    renderDossiers();
+    if(!db || !canWrite) return;
+    db.collection("safirDossiers").doc(id).update(patch).catch(function(err){
+      if(err && err.code === "permission-denied") showBanner("Lecture seule : tu n'as pas les droits pour modifier ce tableau.");
+    });
+  }
+
   function closeModal(){ overlay.hidden = true; modal.innerHTML = ""; currentOpenLeadId = null; refreshOpenPhotoGrid = null; }
   overlay.addEventListener("click", function(e){ if(e.target === overlay) closeModal(); });
 
@@ -1479,6 +1685,17 @@ button{font-family:var(--font-body);}
       return '<option value="' + esc(z.key) + '"' + (z.key===selected?' selected':'') + '>' + esc(z.key) + '</option>';
     }).join("");
   }
+  function stageOptionsSafir(selected){
+    return SAFIR_COLUMNS.map(function(c){
+      return '<option value="' + c.key + '"' + (c.key===selected?' selected':'') + '>' + esc(c.label) + '</option>';
+    }).join("");
+  }
+  function parcoursOptions(selected){
+    var opts = '<option value=""' + (!selected?' selected':'') + '>—</option>';
+    return opts + SAFIR_PARCOURS.map(function(p){
+      return '<option value="' + esc(p) + '"' + (p===selected?' selected':'') + '>' + esc(p) + '</option>';
+    }).join("");
+  }
 
   function openDetail(l){
     overlay.hidden = false;
@@ -1517,6 +1734,9 @@ button{font-family:var(--font-body);}
       nameBlock +
       (visitMode ? (crPhotoBlock + generalBlock + notesBlock) : (generalBlock + crPhotoBlock + notesBlock)) +
       (l.stage === "rdv_programme" ? '<button type="button" class="btn btn-primary" id="btnRdvDone" style="width:100%; justify-content:center;">✓ RDV terminé</button>' : '') +
+      (l.safirDossierId
+        ? '<button type="button" class="btn btn-ghost" id="btnViewSafir" style="width:100%; justify-content:center;">📋 Voir le dossier SAFIR</button>'
+        : '<button type="button" class="btn btn-ghost" id="btnCreateSafir" style="width:100%; justify-content:center;">+ Créer un dossier SAFIR</button>') +
       '<div class="meta-row">Créé ' + relTime(l.createdAt) + ' &middot; mis à jour ' + relTime(l.updatedAt) + '</div>' +
       '<div class="modal-actions">' +
         '<button class="btn btn-danger" id="btnDelete">Supprimer</button>' +
@@ -1539,6 +1759,17 @@ button{font-family:var(--font-body);}
       var patch = buildPatchFromForm();
       patch.stage = "rdv_fait";
       savePatch(patch);
+    });
+
+    var btnCreateSafir = document.getElementById("btnCreateSafir");
+    if(btnCreateSafir) btnCreateSafir.addEventListener("click", function(){ flushAutoSave(); createSafirDossierFromLead(l); });
+    var btnViewSafir = document.getElementById("btnViewSafir");
+    if(btnViewSafir) btnViewSafir.addEventListener("click", function(){
+      var d = dossiers.find(function(x){ return x.id === l.safirDossierId; });
+      flushAutoSave();
+      closeModal();
+      setView("safir");
+      if(d) openDossierDetail(d);
     });
 
     var gcalWrap = document.getElementById("gcalWrap");
@@ -1976,13 +2207,189 @@ button{font-family:var(--font-body);}
     });
   }
 
-  btnNew.addEventListener("click", function(){ openNew(); });
+  function createSafirDossierFromLead(l){
+    var now = Date.now();
+    var data = {
+      name: displayName(l) || "",
+      ville: l.ville || "",
+      zone: l.zone || "",
+      adresse: l.adresse || "",
+      phone: l.phone || "",
+      parcours: "",
+      montantAide: "",
+      notes: l.notes || "",
+      stage: SAFIR_COLUMNS[0].key,
+      leadId: l.id,
+      createdAt: now, updatedAt: now,
+      createdBy: myId || null
+    };
+    var localId = "tmp_" + now;
+    var newDossier = Object.assign({id: localId}, data);
+    dossiers.push(newDossier);
+    l.safirDossierId = localId;
+    closeModal();
+    setView("safir");
+    openDossierDetail(newDossier);
+    if(db && canWrite){
+      db.collection("safirDossiers").add(data).then(function(ref){
+        var d2 = dossiers.find(function(x){ return x.id === localId; });
+        if(d2) d2.id = ref.id;
+        l.safirDossierId = ref.id;
+        db.collection("leads").doc(l.id).update({safirDossierId: ref.id}).catch(function(){});
+        renderDossiers();
+      }).catch(function(err){
+        dossiers = dossiers.filter(function(x){ return x.id !== localId; });
+        l.safirDossierId = null;
+        renderDossiers();
+        if(err && err.code === "permission-denied") showBanner("Lecture seule : tu n'as pas les droits pour créer un dossier SAFIR.");
+      });
+    }
+  }
+
+  function openDossierDetail(d){
+    overlay.hidden = false;
+    modal.innerHTML =
+      '<button class="modal-close" id="mClose" aria-label="Fermer">×</button>' +
+      '<h2>Modifier le dossier SAFIR</h2>' +
+      (d.leadId ? '<button type="button" class="btn btn-ghost" id="btnViewLead" style="width:100%; justify-content:center;">← Voir le lead d\'origine</button>' : '') +
+      '<div class="field"><label>Nom du client</label><input id="fdName" value="' + esc(d.name) + '"></div>' +
+      '<div class="field"><label>Ville</label><input id="fdVille" value="' + esc(d.ville) + '" placeholder="Ex. Dax"></div>' +
+      '<div class="field"><label>Zone</label><select id="fdZone">' + zoneOptions(d.zone) + '</select></div>' +
+      '<div class="field"><label>Adresse précise</label><input id="fdAdresse" value="' + esc(d.adresse) + '" placeholder="N°, rue, code postal et ville"></div>' +
+      '<div class="field"><label>Téléphone</label><input id="fdPhone" value="' + esc(d.phone) + '"></div>' +
+      '<div class="field"><label>Parcours SAFIR</label><select id="fdParcours">' + parcoursOptions(d.parcours) + '</select></div>' +
+      '<div class="field"><label>Montant aide estimé (€)</label><input id="fdMontant" value="' + esc(d.montantAide) + '" placeholder="Ex. 4000"></div>' +
+      '<div class="field"><label>Étape</label><select id="fdStage">' + stageOptionsSafir(d.stage) + '</select></div>' +
+      '<div class="field"><label>Notes</label><textarea id="fdNotes">' + esc(d.notes) + '</textarea></div>' +
+      '<div class="meta-row">Créé ' + relTime(d.createdAt) + ' &middot; mis à jour ' + relTime(d.updatedAt) + '</div>' +
+      '<div class="modal-actions">' +
+        '<button class="btn btn-danger" id="btnDelete">Supprimer</button>' +
+        '<div class="right"><button class="btn btn-ghost" id="btnCancel">Annuler</button><button class="btn btn-primary" id="btnSave">Enregistrer</button></div>' +
+      '</div>';
+
+    document.getElementById("mClose").addEventListener("click", closeModal);
+    document.getElementById("btnCancel").addEventListener("click", closeModal);
+    var btnViewLead = document.getElementById("btnViewLead");
+    if(btnViewLead) btnViewLead.addEventListener("click", function(){
+      var l = leads.find(function(x){ return x.id === d.leadId; });
+      closeModal();
+      setView("leads");
+      if(l) openDetail(l);
+    });
+
+    function buildDossierPatch(){
+      return {
+        name: document.getElementById("fdName").value.trim(),
+        ville: document.getElementById("fdVille").value.trim(),
+        zone: document.getElementById("fdZone").value,
+        adresse: document.getElementById("fdAdresse").value.trim(),
+        phone: document.getElementById("fdPhone").value.trim(),
+        parcours: document.getElementById("fdParcours").value,
+        montantAide: document.getElementById("fdMontant").value.trim(),
+        stage: document.getElementById("fdStage").value,
+        notes: document.getElementById("fdNotes").value.trim(),
+        updatedAt: Date.now()
+      };
+    }
+    document.getElementById("btnSave").addEventListener("click", function(){
+      var patch = buildDossierPatch();
+      Object.assign(d, patch);
+      renderDossiers();
+      closeModal();
+      if(db && canWrite){
+        db.collection("safirDossiers").doc(d.id).update(patch).catch(function(err){
+          if(err && err.code === "permission-denied") showBanner("Lecture seule : tu n'as pas les droits pour modifier ce tableau.");
+        });
+      }
+    });
+
+    var delBtn = document.getElementById("btnDelete");
+    var confirming = false, timer = null;
+    delBtn.addEventListener("click", function(){
+      if(!confirming){
+        confirming = true;
+        delBtn.textContent = "Confirmer la suppression ?";
+        delBtn.classList.add("confirm");
+        timer = setTimeout(function(){
+          confirming = false;
+          delBtn.textContent = "Supprimer";
+          delBtn.classList.remove("confirm");
+        }, 3000);
+        return;
+      }
+      clearTimeout(timer);
+      dossiers = dossiers.filter(function(x){ return x.id !== d.id; });
+      renderDossiers();
+      closeModal();
+      if(db && canWrite) db.collection("safirDossiers").doc(d.id).delete();
+    });
+  }
+
+  function openDossierNew(initialStage){
+    var targetStage = initialStage || SAFIR_COLUMNS[0].key;
+    var targetLabel = (SAFIR_COLUMNS.find(function(c){ return c.key === targetStage; }) || {}).label || "";
+    overlay.hidden = false;
+    modal.innerHTML =
+      '<button class="modal-close" id="mClose" aria-label="Fermer">×</button>' +
+      '<h2>Nouveau dossier SAFIR' + (targetLabel ? ' — ' + esc(targetLabel) : '') + '</h2>' +
+      '<div class="field"><label>Nom du client</label><input id="fdName" placeholder="Ex. Jean Dupont"></div>' +
+      '<div class="field"><label>Ville</label><input id="fdVille" placeholder="Ex. Dax"></div>' +
+      '<div class="field"><label>Zone</label><select id="fdZone">' + zoneOptions() + '</select></div>' +
+      '<div class="field"><label>Adresse précise</label><input id="fdAdresse" placeholder="N°, rue, code postal et ville"></div>' +
+      '<div class="field"><label>Téléphone</label><input id="fdPhone" placeholder="06 00 00 00 00"></div>' +
+      '<div class="field"><label>Parcours SAFIR</label><select id="fdParcours">' + parcoursOptions() + '</select></div>' +
+      '<div class="field"><label>Montant aide estimé (€)</label><input id="fdMontant" placeholder="Ex. 4000"></div>' +
+      '<div class="field"><label>Notes</label><textarea id="fdNotes" placeholder="Contexte, pièces reçues, relances…"></textarea></div>' +
+      '<div class="modal-actions"><div></div><div class="right"><button class="btn btn-ghost" id="btnCancel">Annuler</button><button class="btn btn-primary" id="btnCreate">Ajouter</button></div></div>';
+
+    document.getElementById("mClose").addEventListener("click", closeModal);
+    document.getElementById("btnCancel").addEventListener("click", closeModal);
+    document.getElementById("btnCreate").addEventListener("click", function(){
+      var name = document.getElementById("fdName").value.trim();
+      if(!name){ document.getElementById("fdName").focus(); return; }
+      var now = Date.now();
+      var data = {
+        name: name,
+        ville: document.getElementById("fdVille").value.trim(),
+        zone: document.getElementById("fdZone").value,
+        adresse: document.getElementById("fdAdresse").value.trim(),
+        phone: document.getElementById("fdPhone").value.trim(),
+        parcours: document.getElementById("fdParcours").value,
+        montantAide: document.getElementById("fdMontant").value.trim(),
+        notes: document.getElementById("fdNotes").value.trim(),
+        stage: targetStage,
+        createdAt: now, updatedAt: now,
+        createdBy: myId || null
+      };
+      var localId = "tmp_" + now;
+      dossiers.push(Object.assign({id: localId}, data));
+      renderDossiers();
+      closeModal();
+      if(db && canWrite){
+        db.collection("safirDossiers").add(data).then(function(ref){
+          var d = dossiers.find(function(x){ return x.id === localId; });
+          if(d) d.id = ref.id;
+        }).catch(function(err){
+          dossiers = dossiers.filter(function(x){ return x.id !== localId; });
+          renderDossiers();
+          if(err && err.code === "permission-denied") showBanner("Lecture seule : tu n'as pas les droits pour ajouter un dossier.");
+        });
+      }
+    });
+  }
+
+  btnNew.addEventListener("click", function(){
+    if(currentView === "safir") openDossierNew(); else openNew();
+  });
   var btnNewFab = document.getElementById("btnNewFab");
-  if(btnNewFab) btnNewFab.addEventListener("click", function(){ openNew(); });
+  if(btnNewFab) btnNewFab.addEventListener("click", function(){
+    if(currentView === "safir") openDossierNew(); else openNew();
+  });
   document.getElementById("btnAccepted").addEventListener("click", function(){ openHiddenStageList("devis_accepte", "Devis acceptés"); });
   document.getElementById("btnRefused").addEventListener("click", function(){ openHiddenStageList("devis_refuse", "Devis refusés"); });
+  document.getElementById("btnSafirCloture").addEventListener("click", function(){ openHiddenDossierList("paye_cloture", "Dossiers clôturés"); });
 
-  render();
+  setView(currentView);
 
   var authGate = document.getElementById("authGate");
   var authGateMsg = document.getElementById("authGateMsg");
@@ -2053,6 +2460,15 @@ button{font-family:var(--font-body);}
         if(err && err.code === "permission-denied") showBanner("Accès refusé à ce tableau.");
         else showBanner("Impossible de charger les leads pour le moment.");
         render();
+      });
+      db.collection("safirDossiers").onSnapshot(function(snap){
+        dossiersReady = true;
+        dossiers = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); });
+        renderDossiers();
+      }, function(err){
+        dossiersReady = true;
+        if(err && err.code === "permission-denied") showBanner("Accès refusé à ce tableau.");
+        renderDossiers();
       });
       flushPendingPhotos();
     }

@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v38"; // UX : fond hachuré rouge sur les devis en retard (J+20)
+var CACHE_NAME = "octopus-shell-v39"; // Ajout du suivi des dossiers SAFIR (tableau dédié + lien depuis un lead)
 var PRECACHE_URLS = [
   "./",
   "./index.html",

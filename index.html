@@ -552,15 +552,11 @@ button{font-family:var(--font-body);}
   try{ currentView = localStorage.getItem("eneoji_leads_current_view") || "leads"; }catch(e){}
 
   var SAFIR_COLUMNS = [
-    {key:"fiche_visite_envoyee", label:"Fiche visite envoyée", accent:"var(--accent)"},
-    {key:"attente_correctifs", label:"Attente correctifs / CDC", accent:"#6A8CC7"},
-    {key:"devis_cdc_signes", label:"Devis + CDC signés envoyés", accent:"#6A8CC7"},
-    {key:"attente_feu_vert", label:"Attente feu vert", accent:"#7E6AC7"},
-    {key:"feu_vert_commande", label:"Feu vert — à commander", accent:"#7E6AC7"},
-    {key:"chantier_a_faire", label:"Chantier à faire", accent:"var(--accent)"},
-    {key:"ah_a_demander", label:"Chantier fait — AH à demander", accent:"#6A8CC7"},
-    {key:"ah_facture_envoyees", label:"AH + facture envoyées", accent:"#7E6AC7"},
-    {key:"paye_cloture", label:"Payé / Clôturé", accent:"var(--success)", hidden:true}
+    {key:"preparation", label:"Dossier en préparation", accent:"var(--accent)"},
+    {key:"attente_feu_vert", label:"Attente feu vert SAFIR", accent:"#7E6AC7"},
+    {key:"commande_chantier", label:"À commander / Chantier", accent:"#6A8CC7"},
+    {key:"ah_facture", label:"AH + facture à envoyer", accent:"#6A8CC7"},
+    {key:"paye_cloture", label:"Clôturé", accent:"var(--success)", hidden:true}
   ];
   var SAFIR_PARCOURS = ["PAC Air/Eau (SAFIR Habitat)","PAC Air/Air (SAFIR Clim)","SAFIR Pro"];
 
@@ -2514,7 +2510,20 @@ button{font-family:var(--font-body);}
       });
       db.collection("safirDossiers").onSnapshot(function(snap){
         dossiersReady = true;
-        dossiers = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); });
+        var SAFIR_STAGE_REMAP = {
+          fiche_visite_envoyee: "preparation",
+          attente_correctifs: "preparation",
+          devis_cdc_signes: "preparation",
+          feu_vert_commande: "commande_chantier",
+          chantier_a_faire: "commande_chantier",
+          ah_a_demander: "ah_facture",
+          ah_facture_envoyees: "ah_facture"
+        };
+        dossiers = snap.docs.map(function(d){
+          var rec = Object.assign({id:d.id}, d.data());
+          if(SAFIR_STAGE_REMAP[rec.stage]) rec.stage = SAFIR_STAGE_REMAP[rec.stage];
+          return rec;
+        });
         renderDossiers();
       }, function(err){
         dossiersReady = true;

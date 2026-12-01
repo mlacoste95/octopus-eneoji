@@ -559,6 +559,29 @@ button{font-family:var(--font-body);}
     {key:"paye_cloture", label:"Clôturé", accent:"var(--success)", hidden:true}
   ];
   var SAFIR_PARCOURS = ["PAC Air/Eau","PAC Air/Air","Pro"];
+  var SAFIR_CHECKLIST_ITEMS = [
+    {key:"ficheVisite", label:"Fiche de première visite"},
+    {key:"photos", label:"Photos"},
+    {key:"noteDimensionnement", label:"Note de dimensionnement"},
+    {key:"justifDomicile", label:"Justificatif de domicile"},
+    {key:"avisImposition", label:"Avis d'imposition"},
+    {key:"devisCdcSignes", label:"Devis + CDC signés"},
+    {key:"mandatMpr", label:"Mandat MPR signé"},
+    {key:"attestationHonneur", label:"Attestation sur l'honneur (AH)"},
+    {key:"factureEnvoyee", label:"Facture envoyée"}
+  ];
+  function checklistProgress(d){
+    var cl = d.checklist || {};
+    var done = SAFIR_CHECKLIST_ITEMS.filter(function(it){ return !!cl[it.key]; }).length;
+    return {done: done, total: SAFIR_CHECKLIST_ITEMS.length};
+  }
+  function safirChecklistCheckboxes(checklist){
+    var cl = checklist || {};
+    return '<div class="chantier-checklist">' + SAFIR_CHECKLIST_ITEMS.map(function(it){
+      var checked = !!cl[it.key];
+      return '<label class="chantier-check' + (checked ? ' done' : '') + '"><input type="checkbox" class="fdChecklist" data-key="' + esc(it.key) + '"' + (checked ? ' checked' : '') + '> ' + esc(it.label) + '</label>';
+    }).join("") + '</div>';
+  }
 
   var board = document.getElementById("board");
   var boardSafir = document.getElementById("boardSafir");
@@ -1471,11 +1494,13 @@ button{font-family:var(--font-body);}
           card.draggable = true;
           card.addEventListener("dragstart", function(e){ e.dataTransfer.setData("text/plain", d.id); });
           card.addEventListener("click", function(){ openDossierDetail(d); });
+          var clProg = checklistProgress(d);
           card.innerHTML =
             '<div class="name">' + esc(d.name || "Sans nom") + (d.ville ? ' <span class="city">— ' + esc(d.ville) + '</span>' : '') + '</div>' +
             '<div class="meta">' +
               (d.parcours ? '<span class="parcours-badge">' + esc(d.parcours) + '</span>' : '<span class="badge">—</span>') +
               (d.zone ? '<span class="zone-badge" style="background:' + zoneColor(d.zone) + '">' + esc(d.zone) + '</span>' : '') +
+              '<span class="badge">📋 ' + clProg.done + '/' + clProg.total + ' pièces</span>' +
               '<span class="age">' + relTime(d.updatedAt) + '</span></div>' +
             (d.montantAide ? '<div class="aide-amount">💶 ' + esc(d.montantAide) + ' € d\'aide estimée</div>' : '') +
             (d.phone ? '<button type="button" class="phone">📞 <span class="phone-txt">' + esc(formatPhoneDisplay(d.phone)) + '</span></button>' : '') +
@@ -2307,6 +2332,7 @@ button{font-family:var(--font-body);}
       '<div class="field"><label>Téléphone</label><input id="fdPhone" value="' + esc(d.phone) + '"></div>' +
       '<div class="field"><label>Parcours SAFIR</label><select id="fdParcours">' + parcoursOptions(d.parcours) + '</select></div>' +
       '<div class="field"><label>Montant aide estimé (€)</label><input id="fdMontant" value="' + esc(d.montantAide) + '" placeholder="Ex. 4000"></div>' +
+      '<div class="field"><label>Pièces du dossier</label>' + safirChecklistCheckboxes(d.checklist) + '</div>' +
       '<div class="field"><label>Étape</label><select id="fdStage">' + stageOptionsSafir(d.stage) + '</select></div>' +
       '<div class="field"><label>Notes</label><textarea id="fdNotes">' + esc(d.notes) + '</textarea></div>' +
       '<div class="meta-row">Créé ' + relTime(d.createdAt) + ' &middot; mis à jour ' + relTime(d.updatedAt) + '</div>' +
@@ -2317,6 +2343,9 @@ button{font-family:var(--font-body);}
 
     document.getElementById("mClose").addEventListener("click", closeModal);
     document.getElementById("btnCancel").addEventListener("click", closeModal);
+    Array.prototype.forEach.call(modal.querySelectorAll(".fdChecklist"), function(cb){
+      cb.addEventListener("change", function(){ cb.closest(".chantier-check").classList.toggle("done", cb.checked); });
+    });
     var btnViewLead = document.getElementById("btnViewLead");
     if(btnViewLead) btnViewLead.addEventListener("click", function(){
       var l = leads.find(function(x){ return x.id === d.leadId; });
@@ -2326,6 +2355,10 @@ button{font-family:var(--font-body);}
     });
 
     function buildDossierPatch(){
+      var checklist = {};
+      Array.prototype.forEach.call(modal.querySelectorAll(".fdChecklist"), function(cb){
+        checklist[cb.dataset.key] = cb.checked;
+      });
       return {
         name: document.getElementById("fdName").value.trim(),
         ville: document.getElementById("fdVille").value.trim(),
@@ -2334,6 +2367,7 @@ button{font-family:var(--font-body);}
         phone: document.getElementById("fdPhone").value.trim(),
         parcours: document.getElementById("fdParcours").value,
         montantAide: document.getElementById("fdMontant").value.trim(),
+        checklist: checklist,
         stage: document.getElementById("fdStage").value,
         notes: document.getElementById("fdNotes").value.trim(),
         updatedAt: Date.now()

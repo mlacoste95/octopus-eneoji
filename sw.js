@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v43"; // Dossiers SAFIR : raccourcit les libelles de parcours
+var CACHE_NAME = "octopus-shell-v44"; // Dossiers SAFIR : check-list des pieces (fiche de visite, photos, note de dimensionnement, etc.)
 var PRECACHE_URLS = [
   "./",
   "./index.html",

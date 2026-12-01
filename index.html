@@ -558,7 +558,7 @@ button{font-family:var(--font-body);}
     {key:"ah_facture", label:"AH + facture à envoyer", accent:"#6A8CC7"},
     {key:"paye_cloture", label:"Clôturé", accent:"var(--success)", hidden:true}
   ];
-  var SAFIR_PARCOURS = ["PAC Air/Eau (SAFIR Habitat)","PAC Air/Air (SAFIR Clim)","SAFIR Pro"];
+  var SAFIR_PARCOURS = ["PAC Air/Eau","PAC Air/Air","Pro"];
 
   var board = document.getElementById("board");
   var boardSafir = document.getElementById("boardSafir");
@@ -2519,9 +2519,15 @@ button{font-family:var(--font-body);}
           ah_a_demander: "ah_facture",
           ah_facture_envoyees: "ah_facture"
         };
+        var SAFIR_PARCOURS_REMAP = {
+          "PAC Air/Eau (SAFIR Habitat)": "PAC Air/Eau",
+          "PAC Air/Air (SAFIR Clim)": "PAC Air/Air",
+          "SAFIR Pro": "Pro"
+        };
         dossiers = snap.docs.map(function(d){
           var rec = Object.assign({id:d.id}, d.data());
           if(SAFIR_STAGE_REMAP[rec.stage]) rec.stage = SAFIR_STAGE_REMAP[rec.stage];
+          if(SAFIR_PARCOURS_REMAP[rec.parcours]) rec.parcours = SAFIR_PARCOURS_REMAP[rec.parcours];
           return rec;
         });
         renderDossiers();

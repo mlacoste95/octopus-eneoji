@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v44"; // Dossiers SAFIR : check-list des pieces (fiche de visite, photos, note de dimensionnement, etc.)
+var CACHE_NAME = "octopus-shell-v45"; // Fix : la check-list des pieces SAFIR heritait du style .field input (checkbox etirees en pleine largeur)
 var PRECACHE_URLS = [
   "./",
   "./index.html",

@@ -1399,8 +1399,11 @@ button{font-family:var(--font-body);}
           card.addEventListener("click", function(){ openDetail(l); });
           card.innerHTML =
             '<div class="name">' + esc(displayName(l) || "Sans nom") + (l.ville ? ' <span class="city">— ' + esc(l.ville) + '</span>' : '') + '</div>' +
-            (l.stage === "devis_accepte" && l.chantierDescriptionTravaux ? '<div class="travaux-desc">' + esc(l.chantierDescriptionTravaux) + '</div>' : '') +
-            (l.stage === "devis_accepte" && l.montantDevis ? '<div class="aide-amount">💰 ' + esc(Number(l.montantDevis).toLocaleString("fr-FR")) + ' €</div>' : '') +
+            (l.stage === "devis_accepte" && (l.chantierDescriptionTravaux || l.montantDevis) ? '<div class="travaux-desc">' +
+              esc(l.chantierDescriptionTravaux || "") +
+              (l.chantierDescriptionTravaux && l.montantDevis ? ' — ' : '') +
+              (l.montantDevis ? '💰 ' + esc(Number(l.montantDevis).toLocaleString("fr-FR")) + ' €' : '') +
+              '</div>' : '') +
             '<div class="meta">' + (l.source && l.stage !== "devis_accepte" ? '<span class="source-ico" title="' + esc(l.source) + '">' + (l.source === "Leads Engie" ? '<img src="' + ENGIE_LOGO + '" alt="Engie">' : l.source === "Google Ads" ? GOOGLE_G_ICON : l.source === "Email" ? GMAIL_ICON : (SOURCE_ICONS[l.source]||"")) + '</span>' : '') +
               (toArray(l.equipment).length ? toArray(l.equipment).map(function(e){ return '<span class="badge">' + esc(e) + '</span>'; }).join("") : '<span class="badge">—</span>') +
               (l.zone ? '<span class="zone-badge" style="background:' + zoneColor(l.zone) + '">' + esc(l.zone) + '</span>' : '') +

@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v60"; // Dossiers SAFIR : renomme le badge 'pieces' en 'elements' sur la carte
+var CACHE_NAME = "octopus-shell-v61"; // Chantier a faire : description des travaux et montant du devis sur une meme ligne
 var PRECACHE_URLS = [
   "./",
   "./index.html",

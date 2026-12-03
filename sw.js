@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v52"; // Chantier a faire : affiche le montant du devis sur la carte
+var CACHE_NAME = "octopus-shell-v53"; // Renomme le label 'Date du RDV' en 'Date de la visite technique'
 var PRECACHE_URLS = [
   "./",
   "./index.html",

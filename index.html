@@ -1787,7 +1787,7 @@ button{font-family:var(--font-body);}
       '<div class="field"><label>Email</label><input id="fEmail" value="' + esc(l.email) + '"></div>' +
       '<div class="field"><label>Équipement</label>' + equipmentCheckboxes(l.equipment) + '</div>' +
       '<div class="field"><label>Source</label><select id="fSource">' + sourceOptions(l.source) + '</select></div>' +
-      '<div class="field"><label>Date du RDV</label><input type="datetime-local" id="fRdvDate" value="' + esc(l.rdvDate ? l.rdvDate.slice(0,16) : "") + '"></div>' +
+      '<div class="field"><label>Date de la visite technique</label><input type="datetime-local" id="fRdvDate" value="' + esc(l.rdvDate ? l.rdvDate.slice(0,16) : "") + '"></div>' +
       '<div id="gcalWrap"></div>' +
       '<div class="field"><label>Date d\'envoi du devis <span style="text-transform:none; font-weight:400;">(automatique, modifiable si besoin)</span></label><input type="date" id="fDevisEnvoyeDate" value="' + (l.devisEnvoyeDate ? toDateInputValue(l.devisEnvoyeDate) : "") + '"></div>' +
       '<div class="field"><label>Montant du devis (€)</label><input type="number" id="fMontantDevis" value="' + (l.montantDevis ? esc(l.montantDevis) : "") + '" placeholder="Ex. 11341"></div>';
@@ -2150,7 +2150,7 @@ button{font-family:var(--font-body);}
       '<div class="field"><label>Email</label><input id="fEmail"></div>' +
       '<div class="field"><label>Équipement</label>' + equipmentCheckboxes() + '</div>' +
       '<div class="field"><label>Source</label><select id="fSource">' + sourceOptions() + '</select></div>' +
-      '<div class="field"><label>Date du RDV (si connue)</label><input type="datetime-local" id="fRdvDate"></div>' +
+      '<div class="field"><label>Date de la visite technique (si connue)</label><input type="datetime-local" id="fRdvDate"></div>' +
       '<div class="field"><label>Notes</label><textarea id="fNotes" placeholder="Contexte, besoin…"></textarea></div>' +
       '<div class="modal-actions"><div></div><div class="right"><button class="btn btn-ghost" id="btnCancel">Annuler</button><button class="btn btn-primary" id="btnCreate">Fermer</button></div></div>' +
     '</div>';

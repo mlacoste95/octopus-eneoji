@@ -1409,7 +1409,7 @@ button{font-family:var(--font-body);}
             (l.stage === "devis_accepte" ?
               '<div class="chantier-checklist">' +
                 '<label class="chantier-check' + (l.chantierCommandeMateriel ? ' done' : '') + '"><input type="checkbox" class="chantierToggle" data-field="chantierCommandeMateriel"' + (l.chantierCommandeMateriel ? ' checked' : '') + '> Commande matériel</label>' +
-                '<label class="chantier-check' + (l.chantierPlanifDate ? ' done' : '') + '"><input type="checkbox" class="chantierToggle" data-field="chantierPlanifDate"' + (l.chantierPlanifDate ? ' checked' : '') + '> Date calée avec le client</label>' +
+                '<label class="chantier-check' + (l.chantierPlanifDate ? ' done' : '') + '"><input type="checkbox" class="chantierToggle" data-field="chantierPlanifDate"' + (l.chantierPlanifDate ? ' checked' : '') + '> Date inter. programmée</label>' +
               '</div>' +
               (l.chantierDate ? (l.chantierDateFin && l.chantierDateFin !== l.chantierDate
                 ? '<div class="rdv-date">Intervention : ' + esc(formatDateOnly(parseDateInputToTs(l.chantierDate))) + ' → ' + esc(formatDateOnly(parseDateInputToTs(l.chantierDateFin))) + '</div>'
@@ -1797,7 +1797,7 @@ button{font-family:var(--font-body);}
       '<div class="field"><label>Chantier</label>' +
         '<div class="equip-check-group">' +
           '<label class="equip-check' + (l.chantierCommandeMateriel ? ' checked' : '') + '"><input type="checkbox" id="fChantierMateriel"' + (l.chantierCommandeMateriel ? ' checked' : '') + '> Commande matériel</label>' +
-          '<label class="equip-check' + (l.chantierPlanifDate ? ' checked' : '') + '"><input type="checkbox" id="fChantierPlanif"' + (l.chantierPlanifDate ? ' checked' : '') + '> Date calée avec le client</label>' +
+          '<label class="equip-check' + (l.chantierPlanifDate ? ' checked' : '') + '"><input type="checkbox" id="fChantierPlanif"' + (l.chantierPlanifDate ? ' checked' : '') + '> Date inter. programmée</label>' +
         '</div>' +
       '</div>' +
       '<div class="field"><label>Date de début d\'intervention</label><input type="date" id="fChantierDate" value="' + esc(l.chantierDate || "") + '"></div>' +

@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v53"; // Renomme le label 'Date du RDV' en 'Date de la visite technique'
+var CACHE_NAME = "octopus-shell-v54"; // Renomme le label 'Date calee avec le client' en 'Date inter. programmee'
 var PRECACHE_URLS = [
   "./",
   "./index.html",

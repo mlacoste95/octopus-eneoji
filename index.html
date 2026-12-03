@@ -1781,8 +1781,6 @@ button{font-family:var(--font-body);}
       '<div class="field"><label>Email</label><input id="fEmail" value="' + esc(l.email) + '"></div>' +
       '<div class="field"><label>Équipement</label>' + equipmentCheckboxes(l.equipment) + '</div>' +
       '<div class="field"><label>Source</label><select id="fSource">' + sourceOptions(l.source) + '</select></div>' +
-      '<div class="field"><label>Lien vers le mail original</label><input id="fMailLink" value="' + esc(l.mailLink) + '" placeholder="https://mail.google.com/..."></div>' +
-      '<div id="mailLinkWrap"></div>' +
       '<div class="field"><label>Date du RDV</label><input type="datetime-local" id="fRdvDate" value="' + esc(l.rdvDate ? l.rdvDate.slice(0,16) : "") + '"></div>' +
       '<div id="gcalWrap"></div>' +
       '<div class="field"><label>Date d\'envoi du devis <span style="text-transform:none; font-weight:400;">(automatique, modifiable si besoin)</span></label><input type="date" id="fDevisEnvoyeDate" value="' + (l.devisEnvoyeDate ? toDateInputValue(l.devisEnvoyeDate) : "") + '"></div>';
@@ -1865,14 +1863,6 @@ button{font-family:var(--font-body);}
       var link = mapsLink(addrInput.value.trim());
       mapsWrap.innerHTML = link ? '<a class="gcal-link" href="' + link + '" target="_blank" rel="noopener">📍 Itinéraire</a>' : "";
     }
-    var mailLinkWrap = document.getElementById("mailLinkWrap");
-    var mailLinkInput = document.getElementById("fMailLink");
-    function refreshMailLink(){
-      var v = mailLinkInput.value.trim();
-      mailLinkWrap.innerHTML = v ? '<a class="gcal-link" href="' + esc(v) + '" target="_blank" rel="noopener">📧 Ouvrir le mail original</a>' : "";
-    }
-    mailLinkInput.addEventListener("change", refreshMailLink);
-    refreshMailLink();
     dateInput.addEventListener("change", refreshGcal);
     addrInput.addEventListener("change", function(){ refreshGcal(); refreshMaps(); });
     refreshGcal();
@@ -2053,7 +2043,6 @@ button{font-family:var(--font-body);}
         equipment: readEquipment(),
         zone: document.getElementById("fZone").value,
         source: document.getElementById("fSource").value,
-        mailLink: document.getElementById("fMailLink").value.trim(),
         createdAt: parseDateInputToTs(document.getElementById("fReceivedDate").value) || l.createdAt || Date.now(),
         stage: newStage,
         rdvDate: newRdvDate,

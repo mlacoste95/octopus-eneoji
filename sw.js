@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v48"; // Chantier a faire : nouveau format d'affichage de la plage de dates avec fleche
+var CACHE_NAME = "octopus-shell-v49"; // Suppression du champ 'Lien vers le mail original', inutilise
 var PRECACHE_URLS = [
   "./",
   "./index.html",

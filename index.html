@@ -1407,7 +1407,9 @@ button{font-family:var(--font-body);}
                 '<label class="chantier-check' + (l.chantierCommandeMateriel ? ' done' : '') + '"><input type="checkbox" class="chantierToggle" data-field="chantierCommandeMateriel"' + (l.chantierCommandeMateriel ? ' checked' : '') + '> Commande matériel</label>' +
                 '<label class="chantier-check' + (l.chantierPlanifDate ? ' done' : '') + '"><input type="checkbox" class="chantierToggle" data-field="chantierPlanifDate"' + (l.chantierPlanifDate ? ' checked' : '') + '> Date calée avec le client</label>' +
               '</div>' +
-              (l.chantierDate ? '<div class="rdv-date">🛠 Intervention ' + (l.chantierDateFin && l.chantierDateFin !== l.chantierDate ? 'du ' + esc(formatDateOnly(parseDateInputToTs(l.chantierDate))) + ' au ' + esc(formatDateOnly(parseDateInputToTs(l.chantierDateFin))) : 'le ' + esc(formatDateOnly(parseDateInputToTs(l.chantierDate)))) + '</div>' : '')
+              (l.chantierDate ? (l.chantierDateFin && l.chantierDateFin !== l.chantierDate
+                ? '<div class="rdv-date">Intervention : ' + esc(formatDateOnly(parseDateInputToTs(l.chantierDate))) + ' → ' + esc(formatDateOnly(parseDateInputToTs(l.chantierDateFin))) + '</div>'
+                : '<div class="rdv-date">🛠 Intervention le ' + esc(formatDateOnly(parseDateInputToTs(l.chantierDate))) + '</div>') : '')
               : '') +
             (l.phone ? '<button type="button" class="phone">📞 <span class="phone-txt">' + esc(formatPhoneDisplay(l.phone)) + '</span></button>' : '') +
             (l.notes ? '<div class="notes-preview">' + esc(l.notes) + '</div>' : '');

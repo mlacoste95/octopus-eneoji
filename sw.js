@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v47"; // Chantier a faire : description des travaux dediee + masque la source du lead
+var CACHE_NAME = "octopus-shell-v48"; // Chantier a faire : nouveau format d'affichage de la plage de dates avec fleche
 var PRECACHE_URLS = [
   "./",
   "./index.html",

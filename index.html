@@ -1418,7 +1418,7 @@ button{font-family:var(--font-body);}
                 '<label class="chantier-check' + (l.chantierPlanifDate ? ' done' : '') + '"><input type="checkbox" class="chantierToggle" data-field="chantierPlanifDate"' + (l.chantierPlanifDate ? ' checked' : '') + '> Date inter. programmée</label>' +
               '</div>' +
               (l.chantierDate ? (l.chantierDateFin && l.chantierDateFin !== l.chantierDate
-                ? '<div class="rdv-date">Intervention : ' + esc(formatDateOnly(parseDateInputToTs(l.chantierDate))) + ' → ' + esc(formatDateOnly(parseDateInputToTs(l.chantierDateFin))) + '</div>'
+                ? '<div class="rdv-date">Inter. : ' + esc(formatDateOnly(parseDateInputToTs(l.chantierDate))) + ' → ' + esc(formatDateOnly(parseDateInputToTs(l.chantierDateFin))) + '</div>'
                 : '<div class="rdv-date">🛠 Intervention le ' + esc(formatDateOnly(parseDateInputToTs(l.chantierDate))) + '</div>') : '')
               : '') +
             (l.phone ? '<button type="button" class="phone">📞 <span class="phone-txt">' + esc(formatPhoneDisplay(l.phone)) + '</span></button>' : '') +

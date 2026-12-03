@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v61"; // Chantier a faire : description des travaux et montant du devis sur une meme ligne
+var CACHE_NAME = "octopus-shell-v62"; // Chantier a faire : raccourcit "Intervention :" en "Inter. :" sur la plage de dates
 var PRECACHE_URLS = [
   "./",
   "./index.html",

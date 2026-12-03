@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v54"; // Renomme le label 'Date calee avec le client' en 'Date inter. programmee'
+var CACHE_NAME = "octopus-shell-v55"; // Dossiers SAFIR : enregistrement automatique sur la fiche, comme pour les leads
 var PRECACHE_URLS = [
   "./",
   "./index.html",

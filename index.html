@@ -2339,9 +2339,9 @@ button{font-family:var(--font-body);}
 
   function openDossierDetail(d){
     overlay.hidden = false;
-    modal.innerHTML =
+    modal.innerHTML = '<div id="formWrap">' +
       '<button class="modal-close" id="mClose" aria-label="Fermer">×</button>' +
-      '<h2>Modifier le dossier SAFIR</h2>' +
+      '<h2>Modifier le dossier SAFIR <span class="save-status" id="saveStatus"></span></h2>' +
       (d.leadId ? '<button type="button" class="btn btn-ghost" id="btnViewLead" style="width:100%; justify-content:center;">← Voir le lead d\'origine</button>' : '') +
       '<div class="field"><label>Nom du client</label><input id="fdName" value="' + esc(d.name) + '"></div>' +
       '<div class="field"><label>Ville</label><input id="fdVille" value="' + esc(d.ville) + '" placeholder="Ex. Dax"></div>' +
@@ -2356,17 +2356,24 @@ button{font-family:var(--font-body);}
       '<div class="meta-row">Créé ' + relTime(d.createdAt) + ' &middot; mis à jour ' + relTime(d.updatedAt) + '</div>' +
       '<div class="modal-actions">' +
         '<button class="btn btn-danger" id="btnDelete">Supprimer</button>' +
-        '<div class="right"><button class="btn btn-ghost" id="btnCancel">Annuler</button><button class="btn btn-primary" id="btnSave">Enregistrer</button></div>' +
-      '</div>';
+        '<div class="right"><button class="btn btn-ghost" id="btnCancel">Annuler</button><button class="btn btn-primary" id="btnSave">Fermer</button></div>' +
+      '</div>' +
+    '</div>';
 
-    document.getElementById("mClose").addEventListener("click", closeModal);
-    document.getElementById("btnCancel").addEventListener("click", closeModal);
+    var formWrap = document.getElementById("formWrap");
+    var saveStatusEl = document.getElementById("saveStatus");
+    var autoSaveTimer = null;
+    function flushAutoSave(){ clearTimeout(autoSaveTimer); doAutoSave(); }
+
+    document.getElementById("mClose").addEventListener("click", function(){ flushAutoSave(); closeModal(); });
+    document.getElementById("btnCancel").addEventListener("click", function(){ flushAutoSave(); closeModal(); });
     Array.prototype.forEach.call(modal.querySelectorAll(".fdChecklist"), function(cb){
       cb.addEventListener("change", function(){ cb.closest(".chantier-check").classList.toggle("done", cb.checked); });
     });
     var btnViewLead = document.getElementById("btnViewLead");
     if(btnViewLead) btnViewLead.addEventListener("click", function(){
       var l = leads.find(function(x){ return x.id === d.leadId; });
+      flushAutoSave();
       closeModal();
       setView("leads");
       if(l) openDetail(l);
@@ -2391,16 +2398,31 @@ button{font-family:var(--font-body);}
         updatedAt: Date.now()
       };
     }
-    document.getElementById("btnSave").addEventListener("click", function(){
+    function doAutoSave(){
       var patch = buildDossierPatch();
       Object.assign(d, patch);
       renderDossiers();
-      closeModal();
+      if(saveStatusEl){ saveStatusEl.textContent = "Enregistrement…"; saveStatusEl.classList.remove("ok"); }
       if(db && canWrite){
-        db.collection("safirDossiers").doc(d.id).update(patch).catch(function(err){
+        db.collection("safirDossiers").doc(d.id).update(patch).then(function(){
+          if(saveStatusEl){ saveStatusEl.textContent = "✓ Enregistré"; saveStatusEl.classList.add("ok"); }
+        }).catch(function(err){
+          if(saveStatusEl) saveStatusEl.textContent = "";
           if(err && err.code === "permission-denied") showBanner("Lecture seule : tu n'as pas les droits pour modifier ce tableau.");
         });
       }
+    }
+    formWrap.addEventListener("input", function(){
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(doAutoSave, 600);
+    });
+    formWrap.addEventListener("change", function(){
+      clearTimeout(autoSaveTimer);
+      doAutoSave();
+    });
+    document.getElementById("btnSave").addEventListener("click", function(){
+      flushAutoSave();
+      closeModal();
     });
 
     var delBtn = document.getElementById("btnDelete");

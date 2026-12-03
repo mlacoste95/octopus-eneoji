@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v58"; // Dossiers SAFIR : retire ville/zone/telephone du formulaire, deja dispo via le lead d'origine
+var CACHE_NAME = "octopus-shell-v59"; // Dossiers SAFIR : retire l'adresse du formulaire + option Pro du parcours
 var PRECACHE_URLS = [
   "./",
   "./index.html",

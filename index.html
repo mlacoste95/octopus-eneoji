@@ -569,7 +569,7 @@ button{font-family:var(--font-body);}
     {key:"ah_facture", label:"AH + facture à envoyer", accent:"#6A8CC7"},
     {key:"paye_cloture", label:"Clôturé", accent:"var(--success)", hidden:true}
   ];
-  var SAFIR_PARCOURS = ["PAC Air/Eau","PAC Air/Air","Pro"];
+  var SAFIR_PARCOURS = ["PAC Air/Eau","PAC Air/Air"];
   var SAFIR_CHECKLIST_ITEMS = [
     {key:"ficheVisite", label:"Fiche de première visite"},
     {key:"photos", label:"Photos"},
@@ -673,7 +673,7 @@ button{font-family:var(--font-body);}
   }
   function dossierMatchesSearch(d){
     if(!searchQuery) return true;
-    var haystack = [d.name, d.adresse, d.notes, d.parcours].filter(Boolean).join(" ").toLowerCase();
+    var haystack = [d.name, d.notes, d.parcours].filter(Boolean).join(" ").toLowerCase();
     return haystack.indexOf(searchQuery) !== -1;
   }
 
@@ -2290,7 +2290,6 @@ button{font-family:var(--font-body);}
       name: displayName(l) || "",
       ville: l.ville || "",
       zone: l.zone || "",
-      adresse: l.adresse || "",
       phone: l.phone || "",
       parcours: "",
       montantAide: "",
@@ -2330,7 +2329,6 @@ button{font-family:var(--font-body);}
       '<h2>Modifier le dossier SAFIR <span class="save-status" id="saveStatus"></span></h2>' +
       (d.leadId ? '<button type="button" class="btn btn-ghost" id="btnViewLead" style="width:100%; justify-content:center;">← Voir le lead d\'origine</button>' : '') +
       '<div class="field"><label>Nom du client</label><input id="fdName" value="' + esc(d.name) + '"></div>' +
-      '<div class="field"><label>Adresse précise</label><input id="fdAdresse" value="' + esc(d.adresse) + '" placeholder="N°, rue, code postal et ville"></div>' +
       '<div class="field"><label>Parcours SAFIR</label><select id="fdParcours">' + parcoursOptions(d.parcours) + '</select></div>' +
       '<div class="field-row">' +
         '<div class="field"><label>Montant aide estimé (€)</label><input id="fdMontant" value="' + esc(d.montantAide) + '" placeholder="Ex. 4000"></div>' +
@@ -2371,7 +2369,6 @@ button{font-family:var(--font-body);}
       });
       return {
         name: document.getElementById("fdName").value.trim(),
-        adresse: document.getElementById("fdAdresse").value.trim(),
         parcours: document.getElementById("fdParcours").value,
         montantAide: document.getElementById("fdMontant").value.trim(),
         checklist: checklist,
@@ -2437,7 +2434,6 @@ button{font-family:var(--font-body);}
       '<button class="modal-close" id="mClose" aria-label="Fermer">×</button>' +
       '<h2>Nouveau dossier SAFIR' + (targetLabel ? ' — ' + esc(targetLabel) : '') + '</h2>' +
       '<div class="field"><label>Nom du client</label><input id="fdName" placeholder="Ex. Jean Dupont"></div>' +
-      '<div class="field"><label>Adresse précise</label><input id="fdAdresse" placeholder="N°, rue, code postal et ville"></div>' +
       '<div class="field-row">' +
         '<div class="field"><label>Parcours SAFIR</label><select id="fdParcours">' + parcoursOptions() + '</select></div>' +
         '<div class="field"><label>Montant aide estimé (€)</label><input id="fdMontant" placeholder="Ex. 4000"></div>' +
@@ -2453,7 +2449,6 @@ button{font-family:var(--font-body);}
       var now = Date.now();
       var data = {
         name: name,
-        adresse: document.getElementById("fdAdresse").value.trim(),
         parcours: document.getElementById("fdParcours").value,
         montantAide: document.getElementById("fdMontant").value.trim(),
         notes: document.getElementById("fdNotes").value.trim(),

@@ -1403,7 +1403,7 @@ button{font-family:var(--font-body);}
                 '<label class="chantier-check' + (l.chantierCommandeMateriel ? ' done' : '') + '"><input type="checkbox" class="chantierToggle" data-field="chantierCommandeMateriel"' + (l.chantierCommandeMateriel ? ' checked' : '') + '> Commande matériel</label>' +
                 '<label class="chantier-check' + (l.chantierPlanifDate ? ' done' : '') + '"><input type="checkbox" class="chantierToggle" data-field="chantierPlanifDate"' + (l.chantierPlanifDate ? ' checked' : '') + '> Date calée avec le client</label>' +
               '</div>' +
-              (l.chantierDate ? '<div class="rdv-date">🛠 Intervention le ' + esc(formatDateOnly(parseDateInputToTs(l.chantierDate))) + '</div>' : '')
+              (l.chantierDate ? '<div class="rdv-date">🛠 Intervention ' + (l.chantierDateFin && l.chantierDateFin !== l.chantierDate ? 'du ' + esc(formatDateOnly(parseDateInputToTs(l.chantierDate))) + ' au ' + esc(formatDateOnly(parseDateInputToTs(l.chantierDateFin))) : 'le ' + esc(formatDateOnly(parseDateInputToTs(l.chantierDate)))) + '</div>' : '')
               : '') +
             (l.phone ? '<button type="button" class="phone">📞 <span class="phone-txt">' + esc(formatPhoneDisplay(l.phone)) + '</span></button>' : '') +
             (l.notes ? '<div class="notes-preview">' + esc(l.notes) + '</div>' : '');
@@ -1789,7 +1789,8 @@ button{font-family:var(--font-body);}
           '<label class="equip-check' + (l.chantierPlanifDate ? ' checked' : '') + '"><input type="checkbox" id="fChantierPlanif"' + (l.chantierPlanifDate ? ' checked' : '') + '> Date calée avec le client</label>' +
         '</div>' +
       '</div>' +
-      '<div class="field"><label>Date d\'intervention prévue</label><input type="date" id="fChantierDate" value="' + esc(l.chantierDate || "") + '"></div>';
+      '<div class="field"><label>Date de début d\'intervention</label><input type="date" id="fChantierDate" value="' + esc(l.chantierDate || "") + '"></div>' +
+      '<div class="field"><label>Date de fin d\'intervention <span style="text-transform:none; font-weight:400;">(si plusieurs jours)</span></label><input type="date" id="fChantierDateFin" value="' + esc(l.chantierDateFin || "") + '"></div>';
 
     modal.innerHTML = '<div id="formWrap">' +
       '<button class="modal-close" id="mClose" aria-label="Fermer">×</button>' +
@@ -2026,11 +2027,13 @@ button{font-family:var(--font-body);}
       var chantierMaterielEl = document.getElementById("fChantierMateriel");
       var chantierPlanifEl = document.getElementById("fChantierPlanif");
       var chantierDateEl = document.getElementById("fChantierDate");
+      var chantierDateFinEl = document.getElementById("fChantierDateFin");
       return {
         devisEnvoyeDate: devisEnvoyeDate,
         chantierCommandeMateriel: chantierMaterielEl ? chantierMaterielEl.checked : (l.chantierCommandeMateriel || false),
         chantierPlanifDate: chantierPlanifEl ? chantierPlanifEl.checked : (l.chantierPlanifDate || false),
         chantierDate: chantierDateEl ? (chantierDateEl.value || null) : (l.chantierDate || null),
+        chantierDateFin: chantierDateFinEl ? (chantierDateFinEl.value || null) : (l.chantierDateFin || null),
         prenom: document.getElementById("fPrenom").value.trim(),
         nom: document.getElementById("fNom").value.trim(),
         name: null,

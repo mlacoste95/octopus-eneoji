@@ -92,6 +92,7 @@ button{font-family:var(--font-body);}
   #btnRefused, #btnChantierTermine, #btnSafirCloture{ order:3; flex:1 1 auto; font-size:0.74rem; padding:8px 6px; justify-content:center; }
   #btnNew{ display:none; }
   .view-toggle{ order:1; flex-basis:100%; }
+  .field-row{ flex-direction:column; gap:14px; }
   .fab-new{
     display:flex; align-items:center; justify-content:center;
     position:fixed; right:max(18px, env(safe-area-inset-right,0px));
@@ -304,7 +305,7 @@ button{font-family:var(--font-body);}
   border-radius:16px 16px 0 0; padding:22px 20px 24px;
   display:flex; flex-direction:column; gap:20px;
 }
-@media (min-width:640px){ .modal{border-radius:16px;} }
+@media (min-width:640px){ .modal{border-radius:16px; max-width:640px;} }
 .modal h2{font-size:1.1rem; color:var(--brand);}
 .field{display:flex; flex-direction:column; gap:5px;}
 .field-row{display:flex; gap:10px;}
@@ -2343,14 +2344,20 @@ button{font-family:var(--font-body);}
       '<h2>Modifier le dossier SAFIR <span class="save-status" id="saveStatus"></span></h2>' +
       (d.leadId ? '<button type="button" class="btn btn-ghost" id="btnViewLead" style="width:100%; justify-content:center;">← Voir le lead d\'origine</button>' : '') +
       '<div class="field"><label>Nom du client</label><input id="fdName" value="' + esc(d.name) + '"></div>' +
-      '<div class="field"><label>Ville</label><input id="fdVille" value="' + esc(d.ville) + '" placeholder="Ex. Dax"></div>' +
-      '<div class="field"><label>Zone</label><select id="fdZone">' + zoneOptions(d.zone) + '</select></div>' +
+      '<div class="field-row">' +
+        '<div class="field"><label>Ville</label><input id="fdVille" value="' + esc(d.ville) + '" placeholder="Ex. Dax"></div>' +
+        '<div class="field"><label>Zone</label><select id="fdZone">' + zoneOptions(d.zone) + '</select></div>' +
+      '</div>' +
       '<div class="field"><label>Adresse précise</label><input id="fdAdresse" value="' + esc(d.adresse) + '" placeholder="N°, rue, code postal et ville"></div>' +
-      '<div class="field"><label>Téléphone</label><input id="fdPhone" value="' + esc(d.phone) + '"></div>' +
-      '<div class="field"><label>Parcours SAFIR</label><select id="fdParcours">' + parcoursOptions(d.parcours) + '</select></div>' +
-      '<div class="field"><label>Montant aide estimé (€)</label><input id="fdMontant" value="' + esc(d.montantAide) + '" placeholder="Ex. 4000"></div>' +
+      '<div class="field-row">' +
+        '<div class="field"><label>Téléphone</label><input id="fdPhone" value="' + esc(d.phone) + '"></div>' +
+        '<div class="field"><label>Parcours SAFIR</label><select id="fdParcours">' + parcoursOptions(d.parcours) + '</select></div>' +
+      '</div>' +
+      '<div class="field-row">' +
+        '<div class="field"><label>Montant aide estimé (€)</label><input id="fdMontant" value="' + esc(d.montantAide) + '" placeholder="Ex. 4000"></div>' +
+        '<div class="field"><label>Étape</label><select id="fdStage">' + stageOptionsSafir(d.stage) + '</select></div>' +
+      '</div>' +
       '<div class="field"><label>Pièces du dossier</label>' + safirChecklistCheckboxes(d.checklist) + '</div>' +
-      '<div class="field"><label>Étape</label><select id="fdStage">' + stageOptionsSafir(d.stage) + '</select></div>' +
       '<div class="field"><label>Notes</label><textarea id="fdNotes">' + esc(d.notes) + '</textarea></div>' +
       '<div class="meta-row">Créé ' + relTime(d.createdAt) + ' &middot; mis à jour ' + relTime(d.updatedAt) + '</div>' +
       '<div class="modal-actions">' +
@@ -2454,11 +2461,15 @@ button{font-family:var(--font-body);}
       '<button class="modal-close" id="mClose" aria-label="Fermer">×</button>' +
       '<h2>Nouveau dossier SAFIR' + (targetLabel ? ' — ' + esc(targetLabel) : '') + '</h2>' +
       '<div class="field"><label>Nom du client</label><input id="fdName" placeholder="Ex. Jean Dupont"></div>' +
-      '<div class="field"><label>Ville</label><input id="fdVille" placeholder="Ex. Dax"></div>' +
-      '<div class="field"><label>Zone</label><select id="fdZone">' + zoneOptions() + '</select></div>' +
+      '<div class="field-row">' +
+        '<div class="field"><label>Ville</label><input id="fdVille" placeholder="Ex. Dax"></div>' +
+        '<div class="field"><label>Zone</label><select id="fdZone">' + zoneOptions() + '</select></div>' +
+      '</div>' +
       '<div class="field"><label>Adresse précise</label><input id="fdAdresse" placeholder="N°, rue, code postal et ville"></div>' +
-      '<div class="field"><label>Téléphone</label><input id="fdPhone" placeholder="06 00 00 00 00"></div>' +
-      '<div class="field"><label>Parcours SAFIR</label><select id="fdParcours">' + parcoursOptions() + '</select></div>' +
+      '<div class="field-row">' +
+        '<div class="field"><label>Téléphone</label><input id="fdPhone" placeholder="06 00 00 00 00"></div>' +
+        '<div class="field"><label>Parcours SAFIR</label><select id="fdParcours">' + parcoursOptions() + '</select></div>' +
+      '</div>' +
       '<div class="field"><label>Montant aide estimé (€)</label><input id="fdMontant" placeholder="Ex. 4000"></div>' +
       '<div class="field"><label>Notes</label><textarea id="fdNotes" placeholder="Contexte, pièces reçues, relances…"></textarea></div>' +
       '<div class="modal-actions"><div></div><div class="right"><button class="btn btn-ghost" id="btnCancel">Annuler</button><button class="btn btn-primary" id="btnCreate">Ajouter</button></div></div>';

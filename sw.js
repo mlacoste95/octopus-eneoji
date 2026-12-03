@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v56"; // Dossiers SAFIR : retire le badge departement/zone des cartes
+var CACHE_NAME = "octopus-shell-v57"; // Dossiers SAFIR : modale plus large sur desktop + champs apparies pour moins de scroll
 var PRECACHE_URLS = [
   "./",
   "./index.html",

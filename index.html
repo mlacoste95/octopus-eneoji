@@ -1397,6 +1397,7 @@ button{font-family:var(--font-body);}
           card.innerHTML =
             '<div class="name">' + esc(displayName(l) || "Sans nom") + (l.ville ? ' <span class="city">— ' + esc(l.ville) + '</span>' : '') + '</div>' +
             (l.stage === "devis_accepte" && l.chantierDescriptionTravaux ? '<div class="travaux-desc">' + esc(l.chantierDescriptionTravaux) + '</div>' : '') +
+            (l.stage === "devis_accepte" && l.montantDevis ? '<div class="aide-amount">💰 ' + esc(Number(l.montantDevis).toLocaleString("fr-FR")) + ' €</div>' : '') +
             '<div class="meta">' + (l.source && l.stage !== "devis_accepte" ? '<span class="source-ico" title="' + esc(l.source) + '">' + (l.source === "Leads Engie" ? '<img src="' + ENGIE_LOGO + '" alt="Engie">' : l.source === "Google Ads" ? GOOGLE_G_ICON : l.source === "Email" ? GMAIL_ICON : (SOURCE_ICONS[l.source]||"")) + '</span>' : '') +
               (toArray(l.equipment).length ? toArray(l.equipment).map(function(e){ return '<span class="badge">' + esc(e) + '</span>'; }).join("") : '<span class="badge">—</span>') +
               (l.zone ? '<span class="zone-badge" style="background:' + zoneColor(l.zone) + '">' + esc(l.zone) + '</span>' : '') +
@@ -1788,7 +1789,8 @@ button{font-family:var(--font-body);}
       '<div class="field"><label>Source</label><select id="fSource">' + sourceOptions(l.source) + '</select></div>' +
       '<div class="field"><label>Date du RDV</label><input type="datetime-local" id="fRdvDate" value="' + esc(l.rdvDate ? l.rdvDate.slice(0,16) : "") + '"></div>' +
       '<div id="gcalWrap"></div>' +
-      '<div class="field"><label>Date d\'envoi du devis <span style="text-transform:none; font-weight:400;">(automatique, modifiable si besoin)</span></label><input type="date" id="fDevisEnvoyeDate" value="' + (l.devisEnvoyeDate ? toDateInputValue(l.devisEnvoyeDate) : "") + '"></div>';
+      '<div class="field"><label>Date d\'envoi du devis <span style="text-transform:none; font-weight:400;">(automatique, modifiable si besoin)</span></label><input type="date" id="fDevisEnvoyeDate" value="' + (l.devisEnvoyeDate ? toDateInputValue(l.devisEnvoyeDate) : "") + '"></div>' +
+      '<div class="field"><label>Montant du devis (€)</label><input type="number" id="fMontantDevis" value="' + (l.montantDevis ? esc(l.montantDevis) : "") + '" placeholder="Ex. 11341"></div>';
     var notesBlock = '<div class="field"><label>Notes</label><textarea id="fNotes">' + esc(l.notes) + '</textarea></div>';
     var stageBlock = '<div class="field"><label>Étape</label><select id="fStage">' + stageOptions(l.stage) + '</select></div>';
     var chantierBlock = l.stage !== "devis_accepte" ? "" :
@@ -2038,6 +2040,12 @@ button{font-family:var(--font-body);}
         chantierDate: chantierDateEl ? (chantierDateEl.value || null) : (l.chantierDate || null),
         chantierDateFin: chantierDateFinEl ? (chantierDateFinEl.value || null) : (l.chantierDateFin || null),
         chantierDescriptionTravaux: chantierDescriptionTravauxEl ? chantierDescriptionTravauxEl.value.trim() : (l.chantierDescriptionTravaux || ""),
+        montantDevis: (function(){
+          var el = document.getElementById("fMontantDevis");
+          if(!el) return l.montantDevis || null;
+          var v = parseFloat(el.value);
+          return isNaN(v) ? null : v;
+        })(),
         prenom: document.getElementById("fPrenom").value.trim(),
         nom: document.getElementById("fNom").value.trim(),
         name: null,

@@ -1397,7 +1397,7 @@ button{font-family:var(--font-body);}
             '<div class="meta">' + (l.source && l.stage !== "devis_accepte" ? '<span class="source-ico" title="' + esc(l.source) + '">' + (l.source === "Leads Engie" ? '<img src="' + ENGIE_LOGO + '" alt="Engie">' : l.source === "Google Ads" ? GOOGLE_G_ICON : l.source === "Email" ? GMAIL_ICON : (SOURCE_ICONS[l.source]||"")) + '</span>' : '') +
               (toArray(l.equipment).length ? toArray(l.equipment).map(function(e){ return '<span class="badge">' + esc(e) + '</span>'; }).join("") : '<span class="badge">—</span>') +
               (l.zone ? '<span class="zone-badge" style="background:' + zoneColor(l.zone) + '">' + esc(l.zone) + '</span>' : '') +
-              (l.safirDossierId ? '<span class="badge" style="background:var(--success); color:#fff;">📋 SAFIR</span>' : '') +
+              (l.safirDossierId ? '<span class="badge" style="background:#7E6AC7; color:#fff;">📋 SAFIR</span>' : '') +
               '<span class="age">' + relTime(l.updatedAt) + '</span></div>' +
             staleFlag +
             (l.stage !== "devis_accepte" ? (l.stage === "devis_envoye" && l.devisEnvoyeDate ? '<div class="rdv-date">✉️ Envoyé le ' + esc(formatDateOnly(l.devisEnvoyeDate)) + '</div>' :

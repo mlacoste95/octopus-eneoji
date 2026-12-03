@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v49"; // Suppression du champ 'Lien vers le mail original', inutilise
+var CACHE_NAME = "octopus-shell-v50"; // Badge SAFIR sur les cartes lead : couleur distincte du badge zone Landes
 var PRECACHE_URLS = [
   "./",
   "./index.html",

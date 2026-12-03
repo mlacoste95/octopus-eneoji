@@ -89,7 +89,7 @@ button{font-family:var(--font-body);}
   .octopus-mark{ width:32px; height:32px; }
   .topbar-spacer{ display:none; }
   .search-input{ flex-basis:100%; max-width:none; order:2; }
-  #btnRefused, #btnSafirCloture{ order:3; flex:1 1 auto; font-size:0.74rem; padding:8px 6px; justify-content:center; }
+  #btnRefused, #btnChantierTermine, #btnSafirCloture{ order:3; flex:1 1 auto; font-size:0.74rem; padding:8px 6px; justify-content:center; }
   #btnNew{ display:none; }
   .view-toggle{ order:1; flex-basis:100%; }
   .fab-new{
@@ -393,6 +393,7 @@ button{font-family:var(--font-body);}
   <div class="topbar-spacer"></div>
   <input type="search" id="searchInput" class="search-input" placeholder="Rechercher un client, téléphone, ville…">
   <button class="btn btn-ghost" id="btnRefused">Devis refusés <span id="refusedCount">(0)</span></button>
+  <button class="btn btn-ghost" id="btnChantierTermine">Chantiers terminés <span id="chantierTermineCount">(0)</span></button>
   <button class="btn btn-ghost" id="btnSafirCloture" hidden>Dossiers clôturés <span id="clotureCount">(0)</span></button>
   <button class="btn btn-primary" id="btnNew">+ Nouveau lead</button>
 </div>
@@ -536,7 +537,8 @@ button{font-family:var(--font-body);}
     {key:"devis_envoye", label:"Devis envoyé", accent:"#7E6AC7"},
     {key:"devis_relance", label:"Devis en relance", accent:"#7E6AC7"},
     {key:"devis_accepte", label:"Devis accepté — Chantier à faire", accent:"var(--success)"},
-    {key:"devis_refuse", label:"Devis refusé", accent:"var(--lost)", hidden:true}
+    {key:"devis_refuse", label:"Devis refusé", accent:"var(--lost)", hidden:true},
+    {key:"chantier_termine", label:"Chantier terminé", accent:"var(--success)", hidden:true}
   ];
   var EQUIPMENT = ["PAC Air/Eau","Clim","Gainable","VMC","CET","PV","Entretien","Autre"];
   var SOURCES = ["Email","Site web","Téléphone","Google Ads","Leads Engie","Autre"];
@@ -638,6 +640,7 @@ button{font-family:var(--font-body);}
     board.hidden = isSafir;
     boardSafir.hidden = !isSafir;
     document.getElementById("btnRefused").hidden = isSafir;
+    document.getElementById("btnChantierTermine").hidden = isSafir;
     document.getElementById("btnSafirCloture").hidden = !isSafir;
     btnNew.textContent = isSafir ? "+ Nouveau dossier SAFIR" : "+ Nouveau lead";
     searchInput.placeholder = isSafir ? "Rechercher un dossier, téléphone, ville…" : "Rechercher un client, téléphone, ville…";
@@ -1456,6 +1459,8 @@ button{font-family:var(--font-body);}
 
     var refusedCountEl = document.getElementById("refusedCount");
     if(refusedCountEl) refusedCountEl.textContent = "(" + leads.filter(function(l){ return l.stage === "devis_refuse"; }).length + ")";
+    var chantierTermineCountEl = document.getElementById("chantierTermineCount");
+    if(chantierTermineCountEl) chantierTermineCountEl.textContent = "(" + leads.filter(function(l){ return l.stage === "chantier_termine"; }).length + ")";
     checkPendingNewLeadsVisibility();
   }
 
@@ -2473,6 +2478,7 @@ button{font-family:var(--font-body);}
     if(currentView === "safir") openDossierNew(); else openNew();
   });
   document.getElementById("btnRefused").addEventListener("click", function(){ openHiddenStageList("devis_refuse", "Devis refusés"); });
+  document.getElementById("btnChantierTermine").addEventListener("click", function(){ openHiddenStageList("chantier_termine", "Chantiers terminés"); });
   document.getElementById("btnSafirCloture").addEventListener("click", function(){ openHiddenDossierList("paye_cloture", "Dossiers clôturés"); });
 
   setView(currentView);

@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v50"; // Badge SAFIR sur les cartes lead : couleur distincte du badge zone Landes
+var CACHE_NAME = "octopus-shell-v51"; // Ajout de l'etape masquee 'Chantier termine' pour sortir une carte du board une fois le chantier fini
 var PRECACHE_URLS = [
   "./",
   "./index.html",

@@ -1517,7 +1517,7 @@ button{font-family:var(--font-body);}
             '<div class="name">' + esc(d.name || "Sans nom") + (d.ville ? ' <span class="city">— ' + esc(d.ville) + '</span>' : '') + '</div>' +
             '<div class="meta">' +
               (d.parcours ? '<span class="parcours-badge">' + esc(d.parcours) + '</span>' : '<span class="badge">—</span>') +
-              '<span class="badge">📋 ' + clProg.done + '/' + clProg.total + ' pièces</span>' +
+              '<span class="badge">📋 ' + clProg.done + '/' + clProg.total + ' éléments</span>' +
               '<span class="age">' + relTime(d.updatedAt) + '</span></div>' +
             (d.montantAide ? '<div class="aide-amount">💶 ' + esc(d.montantAide) + ' € d\'aide estimée</div>' : '') +
             (d.notes ? '<div class="notes-preview">' + esc(d.notes) + '</div>' : '');

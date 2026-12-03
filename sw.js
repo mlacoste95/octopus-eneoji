@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v59"; // Dossiers SAFIR : retire l'adresse du formulaire + option Pro du parcours
+var CACHE_NAME = "octopus-shell-v60"; // Dossiers SAFIR : renomme le badge 'pieces' en 'elements' sur la carte
 var PRECACHE_URLS = [
   "./",
   "./index.html",

@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v57"; // Dossiers SAFIR : modale plus large sur desktop + champs apparies pour moins de scroll
+var CACHE_NAME = "octopus-shell-v58"; // Dossiers SAFIR : retire ville/zone/telephone du formulaire, deja dispo via le lead d'origine
 var PRECACHE_URLS = [
   "./",
   "./index.html",

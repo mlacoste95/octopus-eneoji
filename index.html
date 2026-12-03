@@ -74,6 +74,7 @@ button{font-family:var(--font-body);}
 .aide-amount{font-size:0.78rem; color:var(--success); font-weight:700;}
 
 .zone-filter{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;}
+.zone-filter[hidden]{display:none;}
 .fab-new{display:none;}
 .new-lead-toast{
   position:fixed; left:50%; transform:translateX(-50%);
@@ -640,6 +641,7 @@ button{font-family:var(--font-body);}
     var isSafir = currentView === "safir";
     board.hidden = isSafir;
     boardSafir.hidden = !isSafir;
+    zoneFilterEl.hidden = isSafir;
     document.getElementById("btnRefused").hidden = isSafir;
     document.getElementById("btnChantierTermine").hidden = isSafir;
     document.getElementById("btnSafirCloture").hidden = !isSafir;
@@ -671,7 +673,7 @@ button{font-family:var(--font-body);}
   }
   function dossierMatchesSearch(d){
     if(!searchQuery) return true;
-    var haystack = [d.name, d.ville, d.phone, d.email, d.adresse, d.notes, d.parcours].filter(Boolean).join(" ").toLowerCase();
+    var haystack = [d.name, d.adresse, d.notes, d.parcours].filter(Boolean).join(" ").toLowerCase();
     return haystack.indexOf(searchQuery) !== -1;
   }
 
@@ -1477,7 +1479,6 @@ button{font-family:var(--font-body);}
       head.className = "column-head";
       var items = dossiers.filter(function(d){
         if(d.stage !== col.key) return false;
-        if(currentZone !== "all" && d.zone !== currentZone) return false;
         if(!dossierMatchesSearch(d)) return false;
         return true;
       });
@@ -1519,22 +1520,7 @@ button{font-family:var(--font-body);}
               '<span class="badge">📋 ' + clProg.done + '/' + clProg.total + ' pièces</span>' +
               '<span class="age">' + relTime(d.updatedAt) + '</span></div>' +
             (d.montantAide ? '<div class="aide-amount">💶 ' + esc(d.montantAide) + ' € d\'aide estimée</div>' : '') +
-            (d.phone ? '<button type="button" class="phone">📞 <span class="phone-txt">' + esc(formatPhoneDisplay(d.phone)) + '</span></button>' : '') +
             (d.notes ? '<div class="notes-preview">' + esc(d.notes) + '</div>' : '');
-          var phoneBtn = card.querySelector(".phone");
-          if(phoneBtn) phoneBtn.addEventListener("click", function(e){
-            e.stopPropagation();
-            var txt = phoneBtn.querySelector(".phone-txt").textContent;
-            var done = function(){
-              var original = phoneBtn.innerHTML;
-              phoneBtn.classList.add("copied");
-              phoneBtn.innerHTML = "✓ Copié";
-              setTimeout(function(){ phoneBtn.classList.remove("copied"); phoneBtn.innerHTML = original; }, 1500);
-            };
-            if(navigator.clipboard && navigator.clipboard.writeText){
-              navigator.clipboard.writeText(txt).then(done).catch(function(){});
-            }
-          });
           cardsEl.appendChild(card);
         });
       }
@@ -2344,15 +2330,8 @@ button{font-family:var(--font-body);}
       '<h2>Modifier le dossier SAFIR <span class="save-status" id="saveStatus"></span></h2>' +
       (d.leadId ? '<button type="button" class="btn btn-ghost" id="btnViewLead" style="width:100%; justify-content:center;">← Voir le lead d\'origine</button>' : '') +
       '<div class="field"><label>Nom du client</label><input id="fdName" value="' + esc(d.name) + '"></div>' +
-      '<div class="field-row">' +
-        '<div class="field"><label>Ville</label><input id="fdVille" value="' + esc(d.ville) + '" placeholder="Ex. Dax"></div>' +
-        '<div class="field"><label>Zone</label><select id="fdZone">' + zoneOptions(d.zone) + '</select></div>' +
-      '</div>' +
       '<div class="field"><label>Adresse précise</label><input id="fdAdresse" value="' + esc(d.adresse) + '" placeholder="N°, rue, code postal et ville"></div>' +
-      '<div class="field-row">' +
-        '<div class="field"><label>Téléphone</label><input id="fdPhone" value="' + esc(d.phone) + '"></div>' +
-        '<div class="field"><label>Parcours SAFIR</label><select id="fdParcours">' + parcoursOptions(d.parcours) + '</select></div>' +
-      '</div>' +
+      '<div class="field"><label>Parcours SAFIR</label><select id="fdParcours">' + parcoursOptions(d.parcours) + '</select></div>' +
       '<div class="field-row">' +
         '<div class="field"><label>Montant aide estimé (€)</label><input id="fdMontant" value="' + esc(d.montantAide) + '" placeholder="Ex. 4000"></div>' +
         '<div class="field"><label>Étape</label><select id="fdStage">' + stageOptionsSafir(d.stage) + '</select></div>' +
@@ -2392,10 +2371,7 @@ button{font-family:var(--font-body);}
       });
       return {
         name: document.getElementById("fdName").value.trim(),
-        ville: document.getElementById("fdVille").value.trim(),
-        zone: document.getElementById("fdZone").value,
         adresse: document.getElementById("fdAdresse").value.trim(),
-        phone: document.getElementById("fdPhone").value.trim(),
         parcours: document.getElementById("fdParcours").value,
         montantAide: document.getElementById("fdMontant").value.trim(),
         checklist: checklist,
@@ -2461,16 +2437,11 @@ button{font-family:var(--font-body);}
       '<button class="modal-close" id="mClose" aria-label="Fermer">×</button>' +
       '<h2>Nouveau dossier SAFIR' + (targetLabel ? ' — ' + esc(targetLabel) : '') + '</h2>' +
       '<div class="field"><label>Nom du client</label><input id="fdName" placeholder="Ex. Jean Dupont"></div>' +
-      '<div class="field-row">' +
-        '<div class="field"><label>Ville</label><input id="fdVille" placeholder="Ex. Dax"></div>' +
-        '<div class="field"><label>Zone</label><select id="fdZone">' + zoneOptions() + '</select></div>' +
-      '</div>' +
       '<div class="field"><label>Adresse précise</label><input id="fdAdresse" placeholder="N°, rue, code postal et ville"></div>' +
       '<div class="field-row">' +
-        '<div class="field"><label>Téléphone</label><input id="fdPhone" placeholder="06 00 00 00 00"></div>' +
         '<div class="field"><label>Parcours SAFIR</label><select id="fdParcours">' + parcoursOptions() + '</select></div>' +
+        '<div class="field"><label>Montant aide estimé (€)</label><input id="fdMontant" placeholder="Ex. 4000"></div>' +
       '</div>' +
-      '<div class="field"><label>Montant aide estimé (€)</label><input id="fdMontant" placeholder="Ex. 4000"></div>' +
       '<div class="field"><label>Notes</label><textarea id="fdNotes" placeholder="Contexte, pièces reçues, relances…"></textarea></div>' +
       '<div class="modal-actions"><div></div><div class="right"><button class="btn btn-ghost" id="btnCancel">Annuler</button><button class="btn btn-primary" id="btnCreate">Ajouter</button></div></div>';
 
@@ -2482,10 +2453,7 @@ button{font-family:var(--font-body);}
       var now = Date.now();
       var data = {
         name: name,
-        ville: document.getElementById("fdVille").value.trim(),
-        zone: document.getElementById("fdZone").value,
         adresse: document.getElementById("fdAdresse").value.trim(),
-        phone: document.getElementById("fdPhone").value.trim(),
         parcours: document.getElementById("fdParcours").value,
         montantAide: document.getElementById("fdMontant").value.trim(),
         notes: document.getElementById("fdNotes").value.trim(),

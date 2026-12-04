@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v69"; // Ajoute la source 'Bouche a oreille'
+var CACHE_NAME = "octopus-shell-v70"; // Fix : espacement entre les champs trop serre depuis l'ajout de l'enregistrement automatique (formWrap sans gap)
 var PRECACHE_URLS = [
   "./",
   "./index.html",

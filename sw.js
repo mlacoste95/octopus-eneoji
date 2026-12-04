@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v67"; // Formulaire lead : masque 4 champs et remonte la date de visite technique a l'etape RDV programme
+var CACHE_NAME = "octopus-shell-v68"; // Formulaire lead : disposition des champs pour l'etape Devis a faire
 var PRECACHE_URLS = [
   "./",
   "./index.html",

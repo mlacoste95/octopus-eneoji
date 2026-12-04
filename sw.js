@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v68"; // Formulaire lead : disposition des champs pour l'etape Devis a faire
+var CACHE_NAME = "octopus-shell-v69"; // Ajoute la source 'Bouche a oreille'
 var PRECACHE_URLS = [
   "./",
   "./index.html",

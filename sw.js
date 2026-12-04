@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v63"; // Abrege "Pyrenees-Atlantiques" en "Pyrenees Atl." sur le badge des cartes uniquement
+var CACHE_NAME = "octopus-shell-v64"; // Formulaire lead : reordonne Nom, Prenom, Email, Telephone, Adresse en tete du formulaire
 var PRECACHE_URLS = [
   "./",
   "./index.html",

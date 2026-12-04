@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v65"; // Formulaire lead : deplace 'Date de reception du lead' juste apres Etape
+var CACHE_NAME = "octopus-shell-v66"; // Formulaire lead : masque devis/CR visite/photos a l'etape Nouveau lead
 var PRECACHE_URLS = [
   "./",
   "./index.html",

@@ -1771,8 +1771,8 @@ button{font-family:var(--font-body);}
     var crPhotoBlock =
       '<div class="field"><label>CR visite <span style="text-transform:none; font-weight:400;">(tout ce qui sert à faire le devis)</span></label><textarea id="fCrVisite" style="min-height:110px;">' + esc(l.crVisite) + '</textarea></div>' +
       '<div class="field"><label>Photos</label><div class="photo-grid" id="photoGrid"></div><input type="file" id="fPhotoInputCamera" accept="image/*" capture="environment" hidden><input type="file" id="fPhotoInputGallery" accept="image/*" multiple hidden></div>';
+    var receivedDateBlock = '<div class="field"><label>Date de réception du lead</label><input type="date" id="fReceivedDate" value="' + toDateInputValue(l.createdAt) + '"></div>';
     var generalBlock =
-      '<div class="field"><label>Date de réception du lead</label><input type="date" id="fReceivedDate" value="' + toDateInputValue(l.createdAt) + '"></div>' +
       '<div class="field"><label>Ville</label><input id="fVille" value="' + esc(l.ville) + '" placeholder="Ex. Dax"></div>' +
       '<div class="field"><label>Zone</label><select id="fZone">' + zoneOptions(l.zone) + '</select></div>' +
       '<div class="field"><label>Équipement</label>' + equipmentCheckboxes(l.equipment) + '</div>' +
@@ -1798,6 +1798,7 @@ button{font-family:var(--font-body);}
       '<button class="modal-close" id="mClose" aria-label="Fermer">×</button>' +
       '<span class="save-status" id="saveStatus"></span>' +
       stageBlock +
+      receivedDateBlock +
       chantierBlock +
       nameBlock +
       (visitMode ? (crPhotoBlock + generalBlock + notesBlock) : (generalBlock + crPhotoBlock + notesBlock)) +

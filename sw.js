@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v64"; // Formulaire lead : reordonne Nom, Prenom, Email, Telephone, Adresse en tete du formulaire
+var CACHE_NAME = "octopus-shell-v65"; // Formulaire lead : deplace 'Date de reception du lead' juste apres Etape
 var PRECACHE_URLS = [
   "./",
   "./index.html",

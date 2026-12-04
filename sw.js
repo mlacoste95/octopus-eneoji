@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v62"; // Chantier a faire : raccourcit "Intervention :" en "Inter. :" sur la plage de dates
+var CACHE_NAME = "octopus-shell-v63"; // Abrege "Pyrenees-Atlantiques" en "Pyrenees Atl." sur le badge des cartes uniquement
 var PRECACHE_URLS = [
   "./",
   "./index.html",

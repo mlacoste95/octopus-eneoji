@@ -554,6 +554,7 @@ button{font-family:var(--font-body);}
     {key:"Pyrénées-Atlantiques", color:"#A66A4F"}
   ];
   function zoneColor(z){ var m = ZONES.find(function(x){ return x.key === z; }); return m ? m.color : "#8A9490"; }
+  function zoneCardLabel(z){ return z === "Pyrénées-Atlantiques" ? "Pyrénées Atl." : z; }
 
   var VIEWS = [
     {key:"leads", label:"Leads commerciaux"},
@@ -1406,7 +1407,7 @@ button{font-family:var(--font-body);}
               '</div>' : '') +
             '<div class="meta">' + (l.source && l.stage !== "devis_accepte" ? '<span class="source-ico" title="' + esc(l.source) + '">' + (l.source === "Leads Engie" ? '<img src="' + ENGIE_LOGO + '" alt="Engie">' : l.source === "Google Ads" ? GOOGLE_G_ICON : l.source === "Email" ? GMAIL_ICON : (SOURCE_ICONS[l.source]||"")) + '</span>' : '') +
               (toArray(l.equipment).length ? toArray(l.equipment).map(function(e){ return '<span class="badge">' + esc(e) + '</span>'; }).join("") : '<span class="badge">—</span>') +
-              (l.zone ? '<span class="zone-badge" style="background:' + zoneColor(l.zone) + '">' + esc(l.zone) + '</span>' : '') +
+              (l.zone ? '<span class="zone-badge" style="background:' + zoneColor(l.zone) + '">' + esc(zoneCardLabel(l.zone)) + '</span>' : '') +
               (l.safirDossierId ? '<span class="badge" style="background:#7E6AC7; color:#fff;">📋 SAFIR</span>' : '') +
               '<span class="age">' + relTime(l.updatedAt) + '</span></div>' +
             staleFlag +

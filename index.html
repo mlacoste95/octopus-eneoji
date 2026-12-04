@@ -1758,6 +1758,7 @@ button{font-family:var(--font-body);}
   function openDetail(l){
     overlay.hidden = false;
     var visitMode = (l.stage === "rdv_programme" || l.stage === "rdv_fait");
+    var isRdvProgramme = l.stage === "rdv_programme";
 
     var legacyName = splitLegacyName(l.name);
     var nameBlock = '<div class="field-row">' +
@@ -1772,17 +1773,19 @@ button{font-family:var(--font-body);}
     var crPhotoBlock = !showDevisVisite ? "" :
       '<div class="field"><label>CR visite <span style="text-transform:none; font-weight:400;">(tout ce qui sert à faire le devis)</span></label><textarea id="fCrVisite" style="min-height:110px;">' + esc(l.crVisite) + '</textarea></div>' +
       '<div class="field"><label>Photos</label><div class="photo-grid" id="photoGrid"></div><input type="file" id="fPhotoInputCamera" accept="image/*" capture="environment" hidden><input type="file" id="fPhotoInputGallery" accept="image/*" multiple hidden></div>';
-    var receivedDateBlock = '<div class="field"><label>Date de réception du lead</label><input type="date" id="fReceivedDate" value="' + toDateInputValue(l.createdAt) + '"></div>';
-    var devisBlock = !showDevisVisite ? "" :
+    var receivedDateBlock = isRdvProgramme ? "" : '<div class="field"><label>Date de réception du lead</label><input type="date" id="fReceivedDate" value="' + toDateInputValue(l.createdAt) + '"></div>';
+    var showDevisAmount = showDevisVisite && !isRdvProgramme;
+    var devisBlock = !showDevisAmount ? "" :
       '<div class="field"><label>Date d\'envoi du devis <span style="text-transform:none; font-weight:400;">(automatique, modifiable si besoin)</span></label><input type="date" id="fDevisEnvoyeDate" value="' + (l.devisEnvoyeDate ? toDateInputValue(l.devisEnvoyeDate) : "") + '"></div>' +
       '<div class="field"><label>Montant du devis (€)</label><input type="number" id="fMontantDevis" value="' + (l.montantDevis ? esc(l.montantDevis) : "") + '" placeholder="Ex. 11341"></div>';
+    var visiteDateBlock = '<div class="field"><label>Date de la visite technique</label><input type="datetime-local" id="fRdvDate" value="' + esc(l.rdvDate ? l.rdvDate.slice(0,16) : "") + '"></div>' +
+      '<div id="gcalWrap"></div>';
     var generalBlock =
       '<div class="field"><label>Ville</label><input id="fVille" value="' + esc(l.ville) + '" placeholder="Ex. Dax"></div>' +
       '<div class="field"><label>Zone</label><select id="fZone">' + zoneOptions(l.zone) + '</select></div>' +
       '<div class="field"><label>Équipement</label>' + equipmentCheckboxes(l.equipment) + '</div>' +
-      '<div class="field"><label>Source</label><select id="fSource">' + sourceOptions(l.source) + '</select></div>' +
-      '<div class="field"><label>Date de la visite technique</label><input type="datetime-local" id="fRdvDate" value="' + esc(l.rdvDate ? l.rdvDate.slice(0,16) : "") + '"></div>' +
-      '<div id="gcalWrap"></div>' +
+      (isRdvProgramme ? "" : '<div class="field"><label>Source</label><select id="fSource">' + sourceOptions(l.source) + '</select></div>') +
+      (isRdvProgramme ? "" : visiteDateBlock) +
       devisBlock;
     var notesBlock = '<div class="field"><label>Notes</label><textarea id="fNotes">' + esc(l.notes) + '</textarea></div>';
     var stageBlock = '<div class="field"><label>Étape</label><select id="fStage">' + stageOptions(l.stage) + '</select></div>';
@@ -1801,6 +1804,7 @@ button{font-family:var(--font-body);}
       '<button class="modal-close" id="mClose" aria-label="Fermer">×</button>' +
       '<span class="save-status" id="saveStatus"></span>' +
       stageBlock +
+      (isRdvProgramme ? visiteDateBlock : "") +
       receivedDateBlock +
       chantierBlock +
       nameBlock +
@@ -2051,8 +2055,8 @@ button{font-family:var(--font-body);}
         email: document.getElementById("fEmail").value.trim(),
         equipment: readEquipment(),
         zone: document.getElementById("fZone").value,
-        source: document.getElementById("fSource").value,
-        createdAt: parseDateInputToTs(document.getElementById("fReceivedDate").value) || l.createdAt || Date.now(),
+        source: (function(){ var el = document.getElementById("fSource"); return el ? el.value : (l.source || ""); })(),
+        createdAt: (function(){ var el = document.getElementById("fReceivedDate"); return el ? (parseDateInputToTs(el.value) || l.createdAt || Date.now()) : (l.createdAt || Date.now()); })(),
         stage: newStage,
         rdvDate: newRdvDate,
         crVisite: (function(){ var el = document.getElementById("fCrVisite"); return el ? el.value.trim() : (l.crVisite || ""); })(),

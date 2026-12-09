@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v70"; // Fix : espacement entre les champs trop serre depuis l'ajout de l'enregistrement automatique (formWrap sans gap)
+var CACHE_NAME = "octopus-shell-v71"; // Chantier a faire : ajoute la case 'Versement acompte' en premier
 var PRECACHE_URLS = [
   "./",
   "./index.html",

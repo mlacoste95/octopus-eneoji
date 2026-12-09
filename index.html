@@ -1416,6 +1416,7 @@ button{font-family:var(--font-body);}
               l.rdvDate ? '<div class="rdv-date">📅 ' + esc(formatRdv(l.rdvDate)) + '</div>' : (l.createdAt && l.stage !== "rdv_fait" && l.stage !== "rdv_programme" && l.stage !== "devis_envoye" ? '<div class="received-date">Reçu le ' + esc(formatDateOnly(l.createdAt)) + '</div>' : '')) : '') +
             (l.stage === "devis_accepte" ?
               '<div class="chantier-checklist">' +
+                '<label class="chantier-check' + (l.chantierVersementAcompte ? ' done' : '') + '"><input type="checkbox" class="chantierToggle" data-field="chantierVersementAcompte"' + (l.chantierVersementAcompte ? ' checked' : '') + '> Versement acompte</label>' +
                 '<label class="chantier-check' + (l.chantierCommandeMateriel ? ' done' : '') + '"><input type="checkbox" class="chantierToggle" data-field="chantierCommandeMateriel"' + (l.chantierCommandeMateriel ? ' checked' : '') + '> Commande matériel</label>' +
                 '<label class="chantier-check' + (l.chantierPlanifDate ? ' done' : '') + '"><input type="checkbox" class="chantierToggle" data-field="chantierPlanifDate"' + (l.chantierPlanifDate ? ' checked' : '') + '> Date inter. programmée</label>' +
               '</div>' +
@@ -1794,6 +1795,7 @@ button{font-family:var(--font-body);}
     var chantierBlock = l.stage !== "devis_accepte" ? "" :
       '<div class="field"><label>Chantier</label>' +
         '<div class="equip-check-group">' +
+          '<label class="equip-check' + (l.chantierVersementAcompte ? ' checked' : '') + '"><input type="checkbox" id="fChantierAcompte"' + (l.chantierVersementAcompte ? ' checked' : '') + '> Versement acompte</label>' +
           '<label class="equip-check' + (l.chantierCommandeMateriel ? ' checked' : '') + '"><input type="checkbox" id="fChantierMateriel"' + (l.chantierCommandeMateriel ? ' checked' : '') + '> Commande matériel</label>' +
           '<label class="equip-check' + (l.chantierPlanifDate ? ' checked' : '') + '"><input type="checkbox" id="fChantierPlanif"' + (l.chantierPlanifDate ? ' checked' : '') + '> Date inter. programmée</label>' +
         '</div>' +
@@ -1831,7 +1833,7 @@ button{font-family:var(--font-body);}
     document.getElementById("mClose").addEventListener("click", function(){ flushAutoSave(); closeModal(); });
     document.getElementById("btnCancel").addEventListener("click", function(){ flushAutoSave(); closeModal(); });
     wireEquipmentChips();
-    Array.prototype.forEach.call(modal.querySelectorAll("#fChantierMateriel, #fChantierPlanif"), function(input){
+    Array.prototype.forEach.call(modal.querySelectorAll("#fChantierAcompte, #fChantierMateriel, #fChantierPlanif"), function(input){
       input.addEventListener("change", function(){
         var chip = input.closest(".equip-check");
         if(chip) chip.classList.toggle("checked", input.checked);
@@ -2030,6 +2032,7 @@ button{font-family:var(--font-body);}
       if(newStage === "devis_envoye" && l.stage !== "devis_envoye" && !devisEnvoyeDate){
         devisEnvoyeDate = Date.now();
       }
+      var chantierAcompteEl = document.getElementById("fChantierAcompte");
       var chantierMaterielEl = document.getElementById("fChantierMateriel");
       var chantierPlanifEl = document.getElementById("fChantierPlanif");
       var chantierDateEl = document.getElementById("fChantierDate");
@@ -2037,6 +2040,7 @@ button{font-family:var(--font-body);}
       var chantierDescriptionTravauxEl = document.getElementById("fChantierDescriptionTravaux");
       return {
         devisEnvoyeDate: devisEnvoyeDate,
+        chantierVersementAcompte: chantierAcompteEl ? chantierAcompteEl.checked : (l.chantierVersementAcompte || false),
         chantierCommandeMateriel: chantierMaterielEl ? chantierMaterielEl.checked : (l.chantierCommandeMateriel || false),
         chantierPlanifDate: chantierPlanifEl ? chantierPlanifEl.checked : (l.chantierPlanifDate || false),
         chantierDate: chantierDateEl ? (chantierDateEl.value || null) : (l.chantierDate || null),

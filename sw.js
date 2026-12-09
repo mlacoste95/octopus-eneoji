@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v71"; // Chantier a faire : ajoute la case 'Versement acompte' en premier
+var CACHE_NAME = "octopus-shell-v72"; // Fix : les cartes Chantier a faire sautaient en haut de colonne a chaque coche (toggleChantierFlag ne doit pas changer updatedAt)
 var PRECACHE_URLS = [
   "./",
   "./index.html",

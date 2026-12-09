@@ -1680,7 +1680,7 @@ button{font-family:var(--font-body);}
   function toggleChantierFlag(id, field){
     var l = leads.find(function(x){ return x.id === id; });
     if(!l) return;
-    var patch = {updatedAt:Date.now()};
+    var patch = {};
     patch[field] = !l[field];
     Object.assign(l, patch);
     render();

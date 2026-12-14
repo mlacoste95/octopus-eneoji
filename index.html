@@ -145,6 +145,10 @@ button{font-family:var(--font-body);}
   position:sticky; top:0; z-index:5; background:var(--bg);
 }
 .column-head .dot{width:8px; height:8px; border-radius:50%; background:var(--col-accent, var(--ink-muted));}
+.column-head .col-total{
+  font-family:var(--font-body); font-weight:700; font-size:0.78rem;
+  color:var(--success); white-space:nowrap;
+}
 .column-head .count{
   margin-left:auto; font-family:var(--font-body); font-weight:600; font-size:0.76rem;
   color:var(--ink-muted); background:var(--surface-2); border-radius:999px; padding:2px 8px;
@@ -1322,7 +1326,10 @@ button{font-family:var(--font-body);}
         if(!matchesSearch(l)) return false;
         return true;
       });
-      head.innerHTML = '<span class="dot"></span><span>' + esc(col.label) + '</span><span class="count">' + items.length + '</span>';
+      var colTotal = col.key === "devis_accepte" ? items.reduce(function(s,l){ return s + (Number(l.montantDevis)||0); }, 0) : null;
+      head.innerHTML = '<span class="dot"></span><span>' + esc(col.label) + '</span>' +
+        (colTotal !== null ? '<span class="col-total">💰 ' + colTotal.toLocaleString("fr-FR") + ' €</span>' : '') +
+        '<span class="count">' + items.length + '</span>';
       colEl.appendChild(head);
 
       var cardsEl = document.createElement("div");

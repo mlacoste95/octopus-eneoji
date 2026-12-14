@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v72"; // Fix : les cartes Chantier a faire sautaient en haut de colonne a chaque coche (toggleChantierFlag ne doit pas changer updatedAt)
+var CACHE_NAME = "octopus-shell-v73"; // Ajout du montant total des travaux en haut de la colonne Devis accepte - Chantier a faire
 var PRECACHE_URLS = [
   "./",
   "./index.html",

@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v73"; // Ajout du montant total des travaux en haut de la colonne Devis accepte - Chantier a faire
+var CACHE_NAME = "octopus-shell-v74"; // Suppression du mandat MPR dans la checklist des dossiers SAFIR (aide arretee)
 var PRECACHE_URLS = [
   "./",
   "./index.html",

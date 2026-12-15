@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v74"; // Suppression du mandat MPR dans la checklist des dossiers SAFIR (aide arretee)
+var CACHE_NAME = "octopus-shell-v75"; // Checklist dossiers SAFIR remplacee par la liste reelle de pieces demandees
 var PRECACHE_URLS = [
   "./",
   "./index.html",

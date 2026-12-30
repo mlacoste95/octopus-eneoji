@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v78"; // Parcours SAFIR : suppression de l'option PAC Air/Air (jamais utilisee)
+var CACHE_NAME = "octopus-shell-v79"; // Colonne SAFIR : "Chantier" renomme "Chantier a realiser"
 var PRECACHE_URLS = [
   "./",
   "./index.html",

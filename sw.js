@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v77"; // Fix : chaque colonne defile independamment, bouton Ajouter ici toujours visible
+var CACHE_NAME = "octopus-shell-v78"; // Parcours SAFIR : suppression de l'option PAC Air/Air (jamais utilisee)
 var PRECACHE_URLS = [
   "./",
   "./index.html",

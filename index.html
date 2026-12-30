@@ -67,10 +67,6 @@ button{font-family:var(--font-body);}
   border-radius:999px; padding:7px 14px; cursor:pointer;
 }
 .view-btn.active{background:var(--brand); color:var(--bg); border-color:var(--brand);}
-.parcours-badge{
-  font-size:0.68rem; font-weight:700; border-radius:999px; padding:2px 8px;
-  background:var(--surface-2); color:var(--brand);
-}
 .aide-amount{font-size:0.78rem; color:var(--success); font-weight:700;}
 
 .zone-filter{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;}
@@ -586,7 +582,6 @@ button{font-family:var(--font-body);}
     {key:"ah_facture", label:"AH + facture à envoyer", accent:"#6A8CC7"},
     {key:"paye_cloture", label:"Clôturé", accent:"var(--success)", hidden:true}
   ];
-  var SAFIR_PARCOURS = ["PAC Air/Eau"];
   var SAFIR_CHECKLIST_ITEMS = [
     {key:"ficheVisite", label:"Fiche de première visite"},
     {key:"photos", label:"Photos (ancienne chaudière, façade travaux)"},
@@ -692,7 +687,7 @@ button{font-family:var(--font-body);}
   }
   function dossierMatchesSearch(d){
     if(!searchQuery) return true;
-    var haystack = [d.name, d.notes, d.parcours].filter(Boolean).join(" ").toLowerCase();
+    var haystack = [d.name, d.notes].filter(Boolean).join(" ").toLowerCase();
     return haystack.indexOf(searchQuery) !== -1;
   }
 
@@ -1568,7 +1563,6 @@ button{font-family:var(--font-body);}
           card.innerHTML =
             '<div class="name">' + esc(d.name || "Sans nom") + (d.ville ? ' <span class="city">— ' + esc(d.ville) + '</span>' : '') + '</div>' +
             '<div class="meta">' +
-              (d.parcours ? '<span class="parcours-badge">' + esc(d.parcours) + '</span>' : '<span class="badge">—</span>') +
               '<span class="badge">📋 ' + clProg.done + '/' + clProg.total + ' éléments</span>' +
               '<span class="age">' + relTime(d.updatedAt) + '</span></div>' +
             (d.montantAide ? '<div class="aide-amount">💶 ' + esc(d.montantAide) + ' € d\'aide estimée</div>' : '') +
@@ -1631,7 +1625,7 @@ button{font-family:var(--font-body);}
       ? items.map(function(d){
           return '<div class="hidden-list-row" data-id="' + esc(d.id) + '">' +
             '<div><strong>' + esc(d.name || "Sans nom") + '</strong>' + (d.ville ? ' — ' + esc(d.ville) : '') + '</div>' +
-            '<div class="hidden-list-meta">' + esc(d.parcours || "") + (d.phone ? ' · ' + esc(formatPhoneDisplay(d.phone)) : '') + '</div>' +
+            '<div class="hidden-list-meta">' + esc(d.phone ? formatPhoneDisplay(d.phone) : "") + '</div>' +
           '</div>';
         }).join("")
       : '<p style="color:var(--ink-muted); font-size:0.88rem;">Rien ici pour l\'instant.</p>';
@@ -1794,12 +1788,6 @@ button{font-family:var(--font-body);}
   function stageOptionsSafir(selected){
     return SAFIR_COLUMNS.map(function(c){
       return '<option value="' + c.key + '"' + (c.key===selected?' selected':'') + '>' + esc(c.label) + '</option>';
-    }).join("");
-  }
-  function parcoursOptions(selected){
-    var opts = '<option value=""' + (!selected?' selected':'') + '>—</option>';
-    return opts + SAFIR_PARCOURS.map(function(p){
-      return '<option value="' + esc(p) + '"' + (p===selected?' selected':'') + '>' + esc(p) + '</option>';
     }).join("");
   }
 
@@ -2392,7 +2380,6 @@ button{font-family:var(--font-body);}
       ville: l.ville || "",
       zone: l.zone || "",
       phone: l.phone || "",
-      parcours: "",
       montantAide: "",
       notes: l.notes || "",
       stage: SAFIR_COLUMNS[0].key,
@@ -2430,7 +2417,6 @@ button{font-family:var(--font-body);}
       '<h2>Modifier le dossier SAFIR <span class="save-status" id="saveStatus"></span></h2>' +
       (d.leadId ? '<button type="button" class="btn btn-ghost" id="btnViewLead" style="width:100%; justify-content:center;">← Voir le lead d\'origine</button>' : '') +
       '<div class="field"><label>Nom du client</label><input id="fdName" value="' + esc(d.name) + '"></div>' +
-      '<div class="field"><label>Parcours SAFIR</label><select id="fdParcours">' + parcoursOptions(d.parcours) + '</select></div>' +
       '<div class="field-row">' +
         '<div class="field"><label>Montant aide estimé (€)</label><input id="fdMontant" value="' + esc(d.montantAide) + '" placeholder="Ex. 4000"></div>' +
         '<div class="field"><label>Étape</label><select id="fdStage">' + stageOptionsSafir(d.stage) + '</select></div>' +
@@ -2470,7 +2456,6 @@ button{font-family:var(--font-body);}
       });
       return {
         name: document.getElementById("fdName").value.trim(),
-        parcours: document.getElementById("fdParcours").value,
         montantAide: document.getElementById("fdMontant").value.trim(),
         checklist: checklist,
         stage: document.getElementById("fdStage").value,
@@ -2535,10 +2520,7 @@ button{font-family:var(--font-body);}
       '<button class="modal-close" id="mClose" aria-label="Fermer">×</button>' +
       '<h2>Nouveau dossier SAFIR' + (targetLabel ? ' — ' + esc(targetLabel) : '') + '</h2>' +
       '<div class="field"><label>Nom du client</label><input id="fdName" placeholder="Ex. Jean Dupont"></div>' +
-      '<div class="field-row">' +
-        '<div class="field"><label>Parcours SAFIR</label><select id="fdParcours">' + parcoursOptions() + '</select></div>' +
-        '<div class="field"><label>Montant aide estimé (€)</label><input id="fdMontant" placeholder="Ex. 4000"></div>' +
-      '</div>' +
+      '<div class="field"><label>Montant aide estimé (€)</label><input id="fdMontant" placeholder="Ex. 4000"></div>' +
       '<div class="field"><label>Notes</label><textarea id="fdNotes" placeholder="Contexte, pièces reçues, relances…"></textarea></div>' +
       '<div class="modal-actions"><div></div><div class="right"><button class="btn btn-ghost" id="btnCancel">Annuler</button><button class="btn btn-primary" id="btnCreate">Ajouter</button></div></div>';
 
@@ -2550,7 +2532,6 @@ button{font-family:var(--font-body);}
       var now = Date.now();
       var data = {
         name: name,
-        parcours: document.getElementById("fdParcours").value,
         montantAide: document.getElementById("fdMontant").value.trim(),
         notes: document.getElementById("fdNotes").value.trim(),
         stage: targetStage,
@@ -2668,15 +2649,9 @@ button{font-family:var(--font-body);}
           ah_a_demander: "ah_facture",
           ah_facture_envoyees: "ah_facture"
         };
-        var SAFIR_PARCOURS_REMAP = {
-          "PAC Air/Eau (SAFIR Habitat)": "PAC Air/Eau",
-          "PAC Air/Air (SAFIR Clim)": "PAC Air/Air",
-          "SAFIR Pro": "Pro"
-        };
         dossiers = snap.docs.map(function(d){
           var rec = Object.assign({id:d.id}, d.data());
           if(SAFIR_STAGE_REMAP[rec.stage]) rec.stage = SAFIR_STAGE_REMAP[rec.stage];
-          if(SAFIR_PARCOURS_REMAP[rec.parcours]) rec.parcours = SAFIR_PARCOURS_REMAP[rec.parcours];
           return rec;
         });
         renderDossiers();

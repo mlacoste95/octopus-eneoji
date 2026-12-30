@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v79"; // Colonne SAFIR : "Chantier" renomme "Chantier a realiser"
+var CACHE_NAME = "octopus-shell-v80"; // Dossiers SAFIR : champ Parcours SAFIR supprime entierement
 var PRECACHE_URLS = [
   "./",
   "./index.html",

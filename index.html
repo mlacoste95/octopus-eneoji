@@ -128,14 +128,14 @@ button{font-family:var(--font-body);}
 }
 #appRoot[hidden]{display:none;}
 .board{
-  display:flex; align-items:flex-start; gap:14px; overflow-x:auto; padding-bottom:10px;
+  display:flex; align-items:stretch; gap:14px; overflow-x:auto; padding-bottom:10px;
   scroll-snap-type:x proximity;
-  flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch;
+  flex:1; min-height:0; -webkit-overflow-scrolling:touch;
 }
 .board[hidden]{display:none;}
 .column{
   flex:0 0 272px; scroll-snap-align:start;
-  display:flex; flex-direction:column; gap:10px;
+  display:flex; flex-direction:column; gap:10px; min-height:0;
 }
 .column-head{
   display:flex; align-items:center; gap:8px;
@@ -153,7 +153,8 @@ button{font-family:var(--font-body);}
   margin-left:auto; font-family:var(--font-body); font-weight:600; font-size:0.76rem;
   color:var(--ink-muted); background:var(--surface-2); border-radius:999px; padding:2px 8px;
 }
-.cards{display:flex; flex-direction:column; gap:8px; min-height:60px;}
+.cards{display:flex; flex-direction:column; gap:8px; min-height:60px; flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch;}
+.col-footer{display:flex; flex-direction:column; gap:4px; flex:none;}
 .cards.drag-over{background:var(--surface-2); border-radius:10px;}
 
 .card{
@@ -1394,8 +1395,9 @@ button{font-family:var(--font-body);}
         } else {
           items.sort(function(a,b){ return (b.updatedAt||0) - (a.updatedAt||0); });
         }
+        var colLimit = col.key === "devis_accepte" ? 3 : COLUMN_CARD_LIMIT;
         var isExpanded = !!expandedColumns[col.key];
-        var visibleItems = (isExpanded || items.length <= COLUMN_CARD_LIMIT) ? items : items.slice(0, COLUMN_CARD_LIMIT);
+        var visibleItems = (isExpanded || items.length <= colLimit) ? items : items.slice(0, colLimit);
         var relanceMarkerShown = false;
         visibleItems.forEach(function(l){
           if(col.key === "devis_envoye" && !relanceMarkerShown && l.devisEnvoyeDate){
@@ -1477,17 +1479,21 @@ button{font-family:var(--font-body);}
           cardsEl.appendChild(card);
         });
 
-        if(items.length > COLUMN_CARD_LIMIT){
-          var toggleBtn = document.createElement("button");
-          toggleBtn.type = "button";
-          toggleBtn.className = "col-toggle";
-          toggleBtn.textContent = isExpanded ? "▲ Réduire" : "▼ Voir les " + (items.length - COLUMN_CARD_LIMIT) + " de plus";
-          toggleBtn.addEventListener("click", function(){
-            expandedColumns[col.key] = !isExpanded;
-            render();
-          });
-          cardsEl.appendChild(toggleBtn);
-        }
+      }
+
+      var colFooter = document.createElement("div");
+      colFooter.className = "col-footer";
+
+      if(items.length > colLimit){
+        var toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = "col-toggle";
+        toggleBtn.textContent = isExpanded ? "▲ Réduire" : "▼ Voir les " + (items.length - colLimit) + " de plus";
+        toggleBtn.addEventListener("click", function(){
+          expandedColumns[col.key] = !isExpanded;
+          render();
+        });
+        colFooter.appendChild(toggleBtn);
       }
 
       var addCardBtn = document.createElement("button");
@@ -1495,9 +1501,10 @@ button{font-family:var(--font-body);}
       addCardBtn.className = "col-add-card";
       addCardBtn.textContent = "+ Ajouter ici";
       addCardBtn.addEventListener("click", function(){ openNew(col.key); });
-      cardsEl.appendChild(addCardBtn);
+      colFooter.appendChild(addCardBtn);
 
       colEl.appendChild(cardsEl);
+      colEl.appendChild(colFooter);
       board.appendChild(colEl);
     });
 

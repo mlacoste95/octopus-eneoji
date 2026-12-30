@@ -284,6 +284,11 @@ button{font-family:var(--font-body);}
   border-radius:12px; padding:10px; cursor:pointer; text-align:center;
 }
 .col-add-card:hover{color:var(--accent-deep); border-color:var(--accent);}
+.col-toggle{
+  font-family:var(--font-body); font-weight:700; font-size:0.78rem;
+  color:var(--accent-deep); background:none; border:none; padding:4px; cursor:pointer; text-align:center;
+}
+.col-toggle:hover{text-decoration:underline;}
 .relance-marker{
   font-family:var(--font-display); font-weight:700; font-size:0.74rem;
   color:#B23A2E; text-align:center; text-transform:uppercase; letter-spacing:0.04em;
@@ -316,7 +321,13 @@ button{font-family:var(--font-body);}
 .field{display:flex; flex-direction:column; gap:5px;}
 .field-row{display:flex; gap:10px;}
 .field-row .field{flex:1; min-width:0;}
-.field label{font-size:0.76rem; font-weight:700; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.03em;}
+.field label{font-size:0.76rem; font-weight:700; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.03em; display:flex; align-items:center; gap:6px;}
+.copy-btn{
+  margin-left:auto; background:none; border:none; cursor:pointer; padding:0 2px;
+  font-size:0.85rem; line-height:1; color:var(--ink-muted); text-transform:none; letter-spacing:normal; font-weight:400;
+}
+.copy-btn:hover{color:var(--accent-deep);}
+.copy-btn.copied{color:var(--success);}
 .field input, .field select, .field textarea{
   font-family:var(--font-body); font-size:0.92rem; color:var(--ink);
   background:var(--bg); border:1px solid var(--border); border-radius:8px;
@@ -542,7 +553,6 @@ button{font-family:var(--font-body);}
     {key:"rdv_programme", label:"RDV programmé", accent:"#6A8CC7"},
     {key:"rdv_fait", label:"Devis à faire", accent:"#6A8CC7"},
     {key:"devis_envoye", label:"Devis envoyé", accent:"#7E6AC7"},
-    {key:"devis_relance", label:"Devis en relance", accent:"#7E6AC7"},
     {key:"devis_accepte", label:"Devis accepté — Chantier à faire", accent:"var(--success)"},
     {key:"devis_refuse", label:"Devis refusé", accent:"var(--lost)", hidden:true},
     {key:"chantier_termine", label:"Chantier terminé", accent:"var(--success)", hidden:true}
@@ -610,6 +620,9 @@ button{font-family:var(--font-body);}
 
   var currentZone = "all";
   try{ currentZone = localStorage.getItem("eneoji_leads_zone_filter") || "all"; }catch(e){}
+
+  var COLUMN_CARD_LIMIT = 5;
+  var expandedColumns = {};
 
   function renderZoneFilter(){
     var all = [{key:"all", label:"Toutes les zones", color:null}].concat(ZONES.map(function(z){ return {key:z.key, label:z.key, color:z.color}; }));
@@ -1274,6 +1287,12 @@ button{font-family:var(--font-body);}
     return d.getTime();
   }
 
+  function nowDatetimeLocal(){
+    var d = new Date();
+    function p(n){ return n < 10 ? "0"+n : ""+n; }
+    return d.getFullYear() + "-" + p(d.getMonth()+1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+
   function formatRdv(iso){
     if(!iso) return "";
     var d = new Date(iso);
@@ -1375,8 +1394,10 @@ button{font-family:var(--font-body);}
         } else {
           items.sort(function(a,b){ return (b.updatedAt||0) - (a.updatedAt||0); });
         }
+        var isExpanded = !!expandedColumns[col.key];
+        var visibleItems = (isExpanded || items.length <= COLUMN_CARD_LIMIT) ? items : items.slice(0, COLUMN_CARD_LIMIT);
         var relanceMarkerShown = false;
-        items.forEach(function(l){
+        visibleItems.forEach(function(l){
           if(col.key === "devis_envoye" && !relanceMarkerShown && l.devisEnvoyeDate){
             var daysSentCheck = (Date.now() - l.devisEnvoyeDate) / 86400000;
             if(daysSentCheck >= 20){
@@ -1455,6 +1476,18 @@ button{font-family:var(--font-body);}
           });
           cardsEl.appendChild(card);
         });
+
+        if(items.length > COLUMN_CARD_LIMIT){
+          var toggleBtn = document.createElement("button");
+          toggleBtn.type = "button";
+          toggleBtn.className = "col-toggle";
+          toggleBtn.textContent = isExpanded ? "▲ Réduire" : "▼ Voir les " + (items.length - COLUMN_CARD_LIMIT) + " de plus";
+          toggleBtn.addEventListener("click", function(){
+            expandedColumns[col.key] = !isExpanded;
+            render();
+          });
+          cardsEl.appendChild(toggleBtn);
+        }
       }
 
       var addCardBtn = document.createElement("button");
@@ -1774,9 +1807,9 @@ button{font-family:var(--font-body);}
       '<div class="field"><label>Nom</label><input id="fNom" value="' + esc(l.nom != null ? l.nom : legacyName.nom) + '"></div>' +
       '<div class="field"><label>Prénom</label><input id="fPrenom" value="' + esc(l.prenom != null ? l.prenom : legacyName.prenom) + '"></div>' +
     '</div>' +
-      '<div class="field"><label>Email</label><input id="fEmail" value="' + esc(l.email) + '"></div>' +
-      '<div class="field"><label>Téléphone</label><input id="fPhone" value="' + esc(l.phone) + '"></div>' +
-      '<div class="field"><label>Adresse précise</label><input id="fAdresse" value="' + esc(l.adresse) + '" placeholder="N°, rue, code postal et ville"></div>' +
+      '<div class="field"><label>Email <button type="button" class="copy-btn" data-copy="fEmail" title="Copier">📋</button></label><input id="fEmail" value="' + esc(l.email) + '"></div>' +
+      '<div class="field"><label>Téléphone <button type="button" class="copy-btn" data-copy="fPhone" title="Copier">📋</button></label><input id="fPhone" value="' + esc(l.phone) + '"></div>' +
+      '<div class="field"><label>Adresse précise <button type="button" class="copy-btn" data-copy="fAdresse" title="Copier">📋</button></label><input id="fAdresse" value="' + esc(l.adresse) + '" placeholder="N°, rue, code postal et ville"></div>' +
       '<div id="mapsWrap"></div>';
     var showDevisVisite = l.stage !== "nouveau";
     var crPhotoBlock = !showDevisVisite ? "" :
@@ -1838,6 +1871,22 @@ button{font-family:var(--font-body);}
     function flushAutoSave(){ clearTimeout(autoSaveTimer); doAutoSave(); }
     document.getElementById("mClose").addEventListener("click", function(){ flushAutoSave(); closeModal(); });
     document.getElementById("btnCancel").addEventListener("click", function(){ flushAutoSave(); closeModal(); });
+    Array.prototype.forEach.call(formWrap.querySelectorAll(".copy-btn"), function(btn){
+      btn.addEventListener("click", function(e){
+        e.preventDefault();
+        var target = document.getElementById(btn.dataset.copy);
+        if(!target || !target.value) return;
+        var done = function(){
+          var original = btn.textContent;
+          btn.classList.add("copied");
+          btn.textContent = "✓";
+          setTimeout(function(){ btn.classList.remove("copied"); btn.textContent = original; }, 1200);
+        };
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(target.value).then(done).catch(function(){});
+        }
+      });
+    });
     wireEquipmentChips();
     Array.prototype.forEach.call(modal.querySelectorAll("#fChantierAcompte, #fChantierMateriel, #fChantierPlanif"), function(input){
       input.addEventListener("change", function(){
@@ -1882,6 +1931,14 @@ button{font-family:var(--font-body);}
     addrInput.addEventListener("change", function(){ refreshGcal(); refreshMaps(); });
     refreshGcal();
     refreshMaps();
+
+    function autoStampVisiteDate(){
+      if(!dateInput || dateInput.value) return null;
+      var now = nowDatetimeLocal();
+      dateInput.value = now;
+      refreshGcal();
+      return now;
+    }
 
     var photoGrid = document.getElementById("photoGrid");
     var photoInputCamera = document.getElementById("fPhotoInputCamera");
@@ -1994,9 +2051,16 @@ button{font-family:var(--font-body);}
           })).then(function(results){
             var synced = results.filter(function(r){ return !r.pending; });
             var pendingCount = results.length - synced.length;
+            var stampedDate = results.length ? autoStampVisiteDate() : null;
             if(synced.length){
               l.photos = (l.photos || []).concat(synced);
-              if(db && canWrite) db.collection("leads").doc(l.id).update({photos: l.photos});
+            }
+            if(stampedDate) l.rdvDate = stampedDate;
+            if(db && canWrite && (synced.length || stampedDate)){
+              var photoPatch = {};
+              if(synced.length) photoPatch.photos = l.photos;
+              if(stampedDate) photoPatch.rdvDate = stampedDate;
+              db.collection("leads").doc(l.id).update(photoPatch);
             }
             renderPhotoGrid();
             if(pendingCount) showBanner(pendingCount + " photo(s) en attente de réseau : elles s'enverront automatiquement au retour de la connexion.");
@@ -2028,6 +2092,10 @@ button{font-family:var(--font-body);}
 
     function buildPatchFromForm(){
       var newStage = document.getElementById("fStage").value;
+      var crVisiteElForStamp = document.getElementById("fCrVisite");
+      if(!dateInput.value && crVisiteElForStamp && crVisiteElForStamp.value.trim()){
+        autoStampVisiteDate();
+      }
       var newRdvDate = document.getElementById("fRdvDate").value || null;
       if(newStage === "nouveau" && newRdvDate){
         newStage = "rdv_programme";

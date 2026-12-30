@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v75"; // Checklist dossiers SAFIR remplacee par la liste reelle de pieces demandees
+var CACHE_NAME = "octopus-shell-v76"; // Colonne devis en relance supprimee, colonnes repliees, date visite auto, copier email/tel/adresse
 var PRECACHE_URLS = [
   "./",
   "./index.html",

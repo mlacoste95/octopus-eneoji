@@ -2217,35 +2217,104 @@ button{font-family:var(--font-body);}
     });
   }
 
+  var PARSE_LABELS = [
+    {key:"prenom", pattern:"pr[ée]nom"},
+    {key:"nom", pattern:"nom"},
+    {key:"phone", pattern:"t[ée]l[ée]?phone|tel"},
+    {key:"email", pattern:"e-?mail"},
+    {key:"adresse", pattern:"adresse"},
+    {key:"ville", pattern:"ville"},
+    {key:"equipement", pattern:"[ée]quipement"},
+    {key:"demande", pattern:"demande"},
+    {key:"message", pattern:"message"}
+  ];
+  function matchBareLabel(line){
+    var bare = line.trim().replace(/\s*:\s*$/, "");
+    if(!bare) return null;
+    for(var i=0;i<PARSE_LABELS.length;i++){
+      if(new RegExp("^(?:" + PARSE_LABELS[i].pattern + ")$", "i").test(bare)) return PARSE_LABELS[i].key;
+    }
+    return null;
+  }
+  function matchInlineLabel(line){
+    for(var i=0;i<PARSE_LABELS.length;i++){
+      if(new RegExp("^\\s*(?:" + PARSE_LABELS[i].pattern + ")\\s*[:\\-]\\s*(.+)$", "i").test(line)) return PARSE_LABELS[i].key;
+    }
+    return null;
+  }
+  function matchEquipment(text){
+    var t = (text || "").toLowerCase();
+    if(!t) return null;
+    if(t.indexOf("gainable") !== -1) return "Gainable";
+    if(t.indexOf("pac air") !== -1 || (t.indexOf("pompe") !== -1 && t.indexOf("air/eau") !== -1)) return "PAC Air/Eau";
+    if(t.indexOf("clim") !== -1) return "Clim";
+    if(t.indexOf("vmc") !== -1) return "VMC";
+    if(t.indexOf("thermodynamique") !== -1 || t.indexOf("cet") !== -1 || t.indexOf("ballon") !== -1) return "CET";
+    if(t.indexOf("photovolta") !== -1 || t.indexOf("panneau") !== -1) return "PV";
+    if(t.indexOf("entretien") !== -1 || t.indexOf("contrat") !== -1) return "Entretien";
+    return "Autre";
+  }
+  function formatFrenchPhone(raw){
+    var digits = String(raw || "").replace(/^\+33[\s.-]?/, "0").replace(/\D/g, "");
+    if(digits.length === 10) return digits.replace(/(\d{2})(?=\d)/g, "$1 ");
+    return String(raw || "").trim();
+  }
   function parseLeadFromText(raw){
     var text = String(raw || "");
     var lines = text.split(/\r?\n/);
-    var out = {prenom:"", nom:"", email:"", phone:"", adresse:"", ville:""};
-
-    var emailMatch = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
-    if(emailMatch) out.email = emailMatch[0];
-
-    var phoneMatch = text.match(/(?:\+33[\s.-]?|0)[1-9](?:[\s.-]?\d{2}){4}/);
-    if(phoneMatch) out.phone = phoneMatch[0].replace(/^\+33[\s.-]?/, "0").replace(/[.\-]/g, " ").replace(/\s+/g, " ").trim();
-
-    lines.forEach(function(line){
-      var m;
-      if(!out.nom && (m = line.match(/^\s*nom\s*[:\-]\s*(.+)/i))) out.nom = m[1].trim();
-      if(!out.prenom && (m = line.match(/^\s*pr[ée]nom\s*[:\-]\s*(.+)/i))) out.prenom = m[1].trim();
-      if(!out.adresse && (m = line.match(/^\s*adresse\s*[:\-]\s*(.+)/i))) out.adresse = m[1].trim();
-      if(!out.ville && (m = line.match(/^\s*ville\s*[:\-]\s*(.+)/i))) out.ville = m[1].trim();
-    });
-
-    if(!out.nom && !out.prenom){
-      lines.forEach(function(line){
-        var m = line.match(/^\s*(?:nom\s*(?:et|\/)?\s*pr[ée]nom|nom\s*complet)\s*[:\-]\s*(.+)/i);
-        if(m){
-          var parts = m[1].trim().split(/\s+/);
-          if(parts.length >= 2){ out.prenom = parts[0]; out.nom = parts.slice(1).join(" "); }
-          else out.nom = m[1].trim();
+    var blocks = {};
+    var i = 0;
+    while(i < lines.length){
+      var line = lines[i];
+      var inlineKey = matchInlineLabel(line);
+      if(inlineKey){
+        var m = line.match(new RegExp("^\\s*(?:" + PARSE_LABELS.filter(function(l){return l.key===inlineKey;})[0].pattern + ")\\s*[:\\-]\\s*(.+)$", "i"));
+        blocks[inlineKey] = (blocks[inlineKey] || []).concat([m[1].trim()]);
+        i++;
+        continue;
+      }
+      var bareKey = matchBareLabel(line);
+      if(bareKey){
+        i++;
+        var collected = [];
+        if(bareKey === "message"){
+          while(i < lines.length){ collected.push(lines[i]); i++; }
+        } else {
+          while(i < lines.length && lines[i].trim() !== "" && !matchBareLabel(lines[i]) && !matchInlineLabel(lines[i])){
+            collected.push(lines[i]);
+            i++;
+          }
         }
-      });
+        blocks[bareKey] = collected;
+        continue;
+      }
+      i++;
     }
+    function joined(key){ return (blocks[key] || []).join(" ").replace(/\s+/g, " ").trim(); }
+    function joinedMulti(key){ return (blocks[key] || []).join("\n").trim(); }
+
+    var out = {prenom:"", nom:"", email:"", phone:"", adresse:"", ville:"", equipmentMatch:null, notes:"", source:""};
+    out.prenom = joined("prenom");
+    out.nom = joined("nom");
+    out.email = joined("email");
+    out.phone = joined("phone");
+    out.adresse = joined("adresse");
+    out.ville = joined("ville");
+
+    if(out.nom && !out.prenom){
+      var parts = out.nom.split(/\s+/);
+      if(parts.length >= 2){ out.prenom = parts[0]; out.nom = parts.slice(1).join(" "); }
+    }
+
+    if(!out.email){
+      var emailMatch = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+      if(emailMatch) out.email = emailMatch[0];
+    }
+    if(!out.phone){
+      var phoneMatch = text.match(/(?:\+33[\s.-]?|0)[1-9](?:[\s.-]?\d{2}){4}/);
+      if(phoneMatch) out.phone = phoneMatch[0];
+    }
+    if(out.phone) out.phone = formatFrenchPhone(out.phone);
 
     if(!out.nom && !out.prenom){
       var fromMatch = text.match(/^\s*(?:de|from)\s*[:\-]\s*(.+)$/im);
@@ -2269,6 +2338,12 @@ button{font-family:var(--font-body);}
       var cpm = out.adresse.match(/\b\d{5}\b\s*(.+)$/);
       if(cpm) out.ville = cpm[1].trim();
     }
+
+    out.equipmentMatch = matchEquipment(joined("equipement"));
+    var demandeText = joined("demande");
+    var messageText = joinedMulti("message");
+    out.notes = (demandeText ? "Demande : " + demandeText + "\n\n" : "") + messageText;
+    if(/netlify|eneoji\.fr/i.test(text)) out.source = "Site web";
 
     return out;
   }
@@ -2437,8 +2512,18 @@ button{font-family:var(--font-body);}
       if(parsed.phone) document.getElementById("fPhone").value = parsed.phone;
       if(parsed.adresse) document.getElementById("fAdresse").value = parsed.adresse;
       if(parsed.ville) document.getElementById("fVille").value = parsed.ville;
+      if(parsed.equipmentMatch){
+        var eqInput = modal.querySelector('input[name="fEquip"][value="' + parsed.equipmentMatch + '"]');
+        if(eqInput && !eqInput.checked){
+          eqInput.checked = true;
+          var chip = eqInput.closest(".equip-check");
+          if(chip) chip.classList.add("checked");
+        }
+      }
+      var sourceEl = document.getElementById("fSource");
+      if(parsed.source && !sourceEl.value) sourceEl.value = parsed.source;
       var notesEl = document.getElementById("fNotes");
-      if(!notesEl.value.trim()) notesEl.value = raw.trim();
+      if(!notesEl.value.trim()) notesEl.value = parsed.notes || raw.trim();
       pasteEl.value = "";
       if(saveStatusEl){ saveStatusEl.textContent = "Champs remplis, vérifie avant d'enregistrer"; saveStatusEl.classList.remove("ok"); }
       clearTimeout(autoSaveTimer);

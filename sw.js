@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v82"; // Bouton renomme en "Remplissage intelligent"
+var CACHE_NAME = "octopus-shell-v83"; // Remplissage intelligent : gere le format Netlify (Label: sur sa propre ligne), equipement + source auto
 var PRECACHE_URLS = [
   "./",
   "./index.html",

@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v81"; // Nouveau lead : coller un email/message pour pre-remplir le formulaire
+var CACHE_NAME = "octopus-shell-v82"; // Bouton renomme en "Remplissage intelligent"
 var PRECACHE_URLS = [
   "./",
   "./index.html",

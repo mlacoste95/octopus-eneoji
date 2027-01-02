@@ -1358,7 +1358,7 @@ button{font-family:var(--font-body);}
         return true;
       });
       var colTotal = col.key === "devis_accepte" ? items.reduce(function(s,l){ return s + (Number(l.montantDevis)||0); }, 0) : null;
-      var hasNew = items.some(function(l){ return pendingNewLeadIds[l.id]; });
+      var hasNew = items.some(function(l){ return myId && l.seenBy !== undefined && !l.seenBy[myId]; });
       head.innerHTML = '<span class="dot"></span><span>' + esc(col.label) + '</span>' +
         (hasNew ? '<span class="new-badge">NEW</span>' : '') +
         (colTotal !== null ? '<span class="col-total">💰 ' + colTotal.toLocaleString("fr-FR") + ' €</span>' : '') +
@@ -1811,11 +1811,22 @@ button{font-family:var(--font-body);}
   }
 
   function openDetail(l){
+    var needsRender = false;
+    if(myId && (!l.seenBy || !l.seenBy[myId])){
+      l.seenBy = l.seenBy || {};
+      l.seenBy[myId] = true;
+      needsRender = true;
+      if(db && canWrite){
+        var seenPatch = {};
+        seenPatch["seenBy." + myId] = true;
+        db.collection("leads").doc(l.id).update(seenPatch).catch(function(){});
+      }
+    }
     if(pendingNewLeadIds[l.id]){
       delete pendingNewLeadIds[l.id];
       renderNewLeadToast();
-      render();
     }
+    if(needsRender) render();
     overlay.hidden = false;
     var visitMode = (l.stage === "rdv_programme" || l.stage === "rdv_fait");
     var isRdvProgramme = l.stage === "rdv_programme";
@@ -2466,10 +2477,13 @@ button{font-family:var(--font-body);}
       if(!createdLeadId){
         if(!db || !canWrite) return;
         creating = true;
+        var creatorSeenBy = {};
+        if(myId) creatorSeenBy[myId] = true;
         var data = Object.assign({}, d, {
           createdAt: parseDateInputToTs(document.getElementById("fReceivedDate").value) || now,
           updatedAt: now,
-          createdBy: myId || null
+          createdBy: myId || null,
+          seenBy: creatorSeenBy
         });
         var localId = "tmp_" + now;
         createdLeadId = localId;

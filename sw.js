@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v85"; // Badge NEW sur Nouveau lead / RDV programme pour les leads pas encore consultes
+var CACHE_NAME = "octopus-shell-v86"; // Badge NEW persiste en base (seenBy par utilisateur), visible meme d'un autre appareil
 var PRECACHE_URLS = [
   "./",
   "./index.html",

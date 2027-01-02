@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v80"; // Dossiers SAFIR : champ Parcours SAFIR supprime entierement
+var CACHE_NAME = "octopus-shell-v81"; // Nouveau lead : coller un email/message pour pre-remplir le formulaire
 var PRECACHE_URLS = [
   "./",
   "./index.html",

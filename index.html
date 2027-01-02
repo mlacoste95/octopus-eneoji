@@ -332,6 +332,17 @@ button{font-family:var(--font-body);}
 }
 .field textarea{min-height:72px; resize:vertical;}
 .field input:focus, .field select:focus, .field textarea:focus{outline:2px solid var(--accent); outline-offset:1px;}
+.paste-lead-box{
+  display:flex; flex-direction:column; gap:8px; padding:12px; border:1.5px dashed var(--accent);
+  border-radius:10px; background:rgba(214,103,59,0.06);
+}
+.paste-lead-box label{font-size:0.76rem; font-weight:700; color:var(--brand); text-transform:uppercase; letter-spacing:0.03em;}
+.paste-lead-box textarea{
+  font-family:var(--font-body); font-size:0.85rem; color:var(--ink);
+  background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:9px 11px; resize:vertical;
+}
+.paste-lead-box textarea:focus{outline:2px solid var(--accent); outline-offset:1px;}
+.paste-lead-box .btn{align-self:flex-start;}
 .equip-check-group{display:flex; flex-wrap:wrap; gap:8px;}
 .equip-check{
   display:flex; align-items:center; gap:6px; font-size:0.85rem; font-weight:600;
@@ -2206,6 +2217,62 @@ button{font-family:var(--font-body);}
     });
   }
 
+  function parseLeadFromText(raw){
+    var text = String(raw || "");
+    var lines = text.split(/\r?\n/);
+    var out = {prenom:"", nom:"", email:"", phone:"", adresse:"", ville:""};
+
+    var emailMatch = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+    if(emailMatch) out.email = emailMatch[0];
+
+    var phoneMatch = text.match(/(?:\+33[\s.-]?|0)[1-9](?:[\s.-]?\d{2}){4}/);
+    if(phoneMatch) out.phone = phoneMatch[0].replace(/^\+33[\s.-]?/, "0").replace(/[.\-]/g, " ").replace(/\s+/g, " ").trim();
+
+    lines.forEach(function(line){
+      var m;
+      if(!out.nom && (m = line.match(/^\s*nom\s*[:\-]\s*(.+)/i))) out.nom = m[1].trim();
+      if(!out.prenom && (m = line.match(/^\s*pr[ée]nom\s*[:\-]\s*(.+)/i))) out.prenom = m[1].trim();
+      if(!out.adresse && (m = line.match(/^\s*adresse\s*[:\-]\s*(.+)/i))) out.adresse = m[1].trim();
+      if(!out.ville && (m = line.match(/^\s*ville\s*[:\-]\s*(.+)/i))) out.ville = m[1].trim();
+    });
+
+    if(!out.nom && !out.prenom){
+      lines.forEach(function(line){
+        var m = line.match(/^\s*(?:nom\s*(?:et|\/)?\s*pr[ée]nom|nom\s*complet)\s*[:\-]\s*(.+)/i);
+        if(m){
+          var parts = m[1].trim().split(/\s+/);
+          if(parts.length >= 2){ out.prenom = parts[0]; out.nom = parts.slice(1).join(" "); }
+          else out.nom = m[1].trim();
+        }
+      });
+    }
+
+    if(!out.nom && !out.prenom){
+      var fromMatch = text.match(/^\s*(?:de|from)\s*[:\-]\s*(.+)$/im);
+      if(fromMatch){
+        var namePart = fromMatch[1].replace(/<.*?>/, "").replace(/["']/g, "").trim();
+        if(namePart){
+          var parts2 = namePart.split(/\s+/);
+          if(parts2.length >= 2){ out.prenom = parts2[0]; out.nom = parts2.slice(1).join(" "); }
+          else out.nom = namePart;
+        }
+      }
+    }
+
+    if(!out.adresse){
+      var cpLine = lines.find(function(l){
+        return /\b\d{5}\b/.test(l) && !/^\s*(?:t[ée]l|phone|email|mail)\s*[:\-]/i.test(l);
+      });
+      if(cpLine) out.adresse = cpLine.trim();
+    }
+    if(!out.ville && out.adresse){
+      var cpm = out.adresse.match(/\b\d{5}\b\s*(.+)$/);
+      if(cpm) out.ville = cpm[1].trim();
+    }
+
+    return out;
+  }
+
   function openNew(initialStage){
     var targetStage = initialStage || "nouveau";
     var targetLabel = targetStage === "nouveau" ? "" : ((COLUMNS.find(function(c){ return c.key === targetStage; }) || {}).label || "");
@@ -2213,6 +2280,11 @@ button{font-family:var(--font-body);}
     modal.innerHTML = '<div id="formWrap">' +
       '<button class="modal-close" id="mClose" aria-label="Fermer">×</button>' +
       '<h2>Nouveau lead' + (targetLabel ? ' — ' + esc(targetLabel) : '') + ' <span class="save-status" id="saveStatus"></span></h2>' +
+      '<div class="paste-lead-box">' +
+        '<label for="fPasteSource">📋 Coller un email ou message reçu</label>' +
+        '<textarea id="fPasteSource" rows="4" placeholder="Colle ici le texte de l\'email ou du message du client, puis clique sur Analyser…"></textarea>' +
+        '<button type="button" class="btn btn-ghost" id="btnParsePaste">Analyser et remplir les champs</button>' +
+      '</div>' +
       '<div class="field"><label>Date de réception du lead</label><input type="date" id="fReceivedDate" value="' + toDateInputValue() + '"></div>' +
       '<div class="field-row">' +
         '<div class="field"><label>Nom</label><input id="fNom" placeholder="Ex. Dupont"></div>' +
@@ -2352,6 +2424,25 @@ button{font-family:var(--font-body);}
     formWrap.addEventListener("change", function(){
       clearTimeout(autoSaveTimer);
       doAutoSave();
+    });
+
+    document.getElementById("btnParsePaste").addEventListener("click", function(){
+      var pasteEl = document.getElementById("fPasteSource");
+      var raw = pasteEl.value;
+      if(!raw.trim()) return;
+      var parsed = parseLeadFromText(raw);
+      if(parsed.nom) document.getElementById("fNom").value = parsed.nom;
+      if(parsed.prenom) document.getElementById("fPrenom").value = parsed.prenom;
+      if(parsed.email) document.getElementById("fEmail").value = parsed.email;
+      if(parsed.phone) document.getElementById("fPhone").value = parsed.phone;
+      if(parsed.adresse) document.getElementById("fAdresse").value = parsed.adresse;
+      if(parsed.ville) document.getElementById("fVille").value = parsed.ville;
+      var notesEl = document.getElementById("fNotes");
+      if(!notesEl.value.trim()) notesEl.value = raw.trim();
+      pasteEl.value = "";
+      if(saveStatusEl){ saveStatusEl.textContent = "Champs remplis, vérifie avant d'enregistrer"; saveStatusEl.classList.remove("ok"); }
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(doAutoSave, 200);
     });
 
     document.getElementById("mClose").addEventListener("click", function(){ flushAutoSave(); closeModal(); });

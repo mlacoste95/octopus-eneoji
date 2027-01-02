@@ -2259,6 +2259,24 @@ button{font-family:var(--font-body);}
     if(digits.length === 10) return digits.replace(/(\d{2})(?=\d)/g, "$1 ");
     return String(raw || "").trim();
   }
+  var MONTHS_FR = {
+    janvier:1, janv:1, fevrier:2, fevr:2, mars:3, avril:4, avr:4, mai:5, juin:6,
+    juillet:7, juil:7, aout:8, septembre:9, sept:9, octobre:10, oct:10,
+    novembre:11, nov:11, decembre:12, dec:12
+  };
+  function stripAccents(s){ return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+  function parseFrenchDateFromText(text){
+    var monthPattern = "janvier|janv|f[ée]vrier|f[ée]vr|mars|avril|avr|mai|juin|juillet|juil|ao[uû]t|septembre|sept|octobre|oct|novembre|nov|d[ée]cembre|d[ée]c";
+    var re = new RegExp("\\b(\\d{1,2})\\s+(" + monthPattern + ")\\.?\\s+(\\d{4})\\b", "i");
+    var m = text.match(re);
+    if(!m) return null;
+    var month = MONTHS_FR[stripAccents(m[2]).toLowerCase()];
+    if(!month) return null;
+    var day = parseInt(m[1], 10);
+    var year = parseInt(m[3], 10);
+    function p(n){ return n < 10 ? "0"+n : ""+n; }
+    return year + "-" + p(month) + "-" + p(day);
+  }
   function parseLeadFromText(raw){
     var text = String(raw || "");
     var lines = text.split(/\r?\n/);
@@ -2293,7 +2311,7 @@ button{font-family:var(--font-body);}
     function joined(key){ return (blocks[key] || []).join(" ").replace(/\s+/g, " ").trim(); }
     function joinedMulti(key){ return (blocks[key] || []).join("\n").trim(); }
 
-    var out = {prenom:"", nom:"", email:"", phone:"", adresse:"", ville:"", equipmentMatch:null, notes:"", source:""};
+    var out = {prenom:"", nom:"", email:"", phone:"", adresse:"", ville:"", equipmentMatch:null, notes:"", source:"", receivedDate:""};
     out.prenom = joined("prenom");
     out.nom = joined("nom");
     out.email = joined("email");
@@ -2344,6 +2362,7 @@ button{font-family:var(--font-body);}
     var messageText = joinedMulti("message");
     out.notes = (demandeText ? "Demande : " + demandeText + "\n\n" : "") + messageText;
     if(/netlify|eneoji\.fr/i.test(text)) out.source = "Site web";
+    out.receivedDate = parseFrenchDateFromText(text) || "";
 
     return out;
   }
@@ -2522,6 +2541,7 @@ button{font-family:var(--font-body);}
       }
       var sourceEl = document.getElementById("fSource");
       if(parsed.source && !sourceEl.value) sourceEl.value = parsed.source;
+      if(parsed.receivedDate) document.getElementById("fReceivedDate").value = parsed.receivedDate;
       var notesEl = document.getElementById("fNotes");
       if(!notesEl.value.trim()) notesEl.value = parsed.notes || raw.trim();
       pasteEl.value = "";

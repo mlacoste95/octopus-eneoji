@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v83"; // Remplissage intelligent : gere le format Netlify (Label: sur sa propre ligne), equipement + source auto
+var CACHE_NAME = "octopus-shell-v84"; // Remplissage intelligent : detecte aussi la date de reception depuis l'en-tete Gmail
 var PRECACHE_URLS = [
   "./",
   "./index.html",

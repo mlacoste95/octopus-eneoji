@@ -1,4 +1,4 @@
-var CACHE_NAME = "octopus-shell-v84"; // Remplissage intelligent : detecte aussi la date de reception depuis l'en-tete Gmail
+var CACHE_NAME = "octopus-shell-v85"; // Badge NEW sur Nouveau lead / RDV programme pour les leads pas encore consultes
 var PRECACHE_URLS = [
   "./",
   "./index.html",

@@ -149,6 +149,12 @@ button{font-family:var(--font-body);}
   margin-left:auto; font-family:var(--font-body); font-weight:600; font-size:0.76rem;
   color:var(--ink-muted); background:var(--surface-2); border-radius:999px; padding:2px 8px;
 }
+.column-head .new-badge{
+  font-family:var(--font-body); font-weight:700; font-size:0.68rem; letter-spacing:0.03em;
+  color:#fff; background:var(--accent); border-radius:999px; padding:2px 7px;
+  animation:new-badge-pulse 1.6s ease-in-out infinite;
+}
+@keyframes new-badge-pulse{ 0%,100%{opacity:1;} 50%{opacity:0.55;} }
 .cards{display:flex; flex-direction:column; gap:8px; min-height:60px; flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch;}
 .col-footer{display:flex; flex-direction:column; gap:4px; flex:none;}
 .cards.drag-over{background:var(--surface-2); border-radius:10px;}
@@ -1352,7 +1358,9 @@ button{font-family:var(--font-body);}
         return true;
       });
       var colTotal = col.key === "devis_accepte" ? items.reduce(function(s,l){ return s + (Number(l.montantDevis)||0); }, 0) : null;
+      var hasNew = items.some(function(l){ return pendingNewLeadIds[l.id]; });
       head.innerHTML = '<span class="dot"></span><span>' + esc(col.label) + '</span>' +
+        (hasNew ? '<span class="new-badge">NEW</span>' : '') +
         (colTotal !== null ? '<span class="col-total">💰 ' + colTotal.toLocaleString("fr-FR") + ' €</span>' : '') +
         '<span class="count">' + items.length + '</span>';
       colEl.appendChild(head);
@@ -1803,6 +1811,11 @@ button{font-family:var(--font-body);}
   }
 
   function openDetail(l){
+    if(pendingNewLeadIds[l.id]){
+      delete pendingNewLeadIds[l.id];
+      renderNewLeadToast();
+      render();
+    }
     overlay.hidden = false;
     var visitMode = (l.stage === "rdv_programme" || l.stage === "rdv_fait");
     var isRdvProgramme = l.stage === "rdv_programme";
@@ -2821,7 +2834,7 @@ button{font-family:var(--font-body);}
         var newLeads = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); });
         if(seenLeadIds){
           newLeads.forEach(function(l){
-            if(l.stage === "nouveau" && !seenLeadIds[l.id]) addPendingNewLead(l.id);
+            if((l.stage === "nouveau" || l.stage === "rdv_programme") && !seenLeadIds[l.id]) addPendingNewLead(l.id);
           });
         }
         seenLeadIds = {};
